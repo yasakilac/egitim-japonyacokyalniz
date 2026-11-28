@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="İnteraktif ritmik sayma öğretim etkinlikleri ve eğitici matematik oyunları." />
+  <title>Eğitim Portalı — Ritmik Sayma Öğretim &amp; Oyunlar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f0f7ff;
+      --bg-bottom: #eefaf3;
+      --surface: #ffffff;
+      --text-main: #18263a;
+      --text-muted: #4b5d75;
+      --border-subtle: #dbe6f3;
+      --learn-accent: #0d9488;
+      --learn-soft: #ccfbf1;
+      --learn-ink: #115e59;
+      --game-accent: #ea580c;
+      --game-soft: #ffedd5;
+      --game-ink: #9a3412;
+      --champ-accent: #2563eb;
+      --champ-soft: #dbeafe;
+      --champ-ink: #1e40af;
+      --focus-ring: #2563eb;
+      --shadow-card: 0 10px 26px -10px rgba(24, 38, 58, 0.12);
+      --shadow-hover: 0 18px 34px -12px rgba(24, 38, 58, 0.2);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(13, 148, 136, 0.1), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(234, 88, 12, 0.1), transparent 34%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      line-height: 1.55;
+    }
+
+    .page-wrap {
+      width: min(68rem, 100% - 2rem);
+      margin-inline: auto;
+      padding-block: clamp(1.75rem, 1.2rem + 2.5vw, 3.25rem);
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 44rem;
+      margin: 0 auto clamp(2rem, 1.4rem + 2vw, 3rem);
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      font-weight: 800;
+      font-size: 0.875rem;
+      color: var(--learn-ink);
+      box-shadow: 0 2px 8px rgba(24, 38, 58, 0.05);
+    }
+
+    .hero h1 {
+      margin: 0.85rem 0 0.6rem;
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: clamp(1rem, 0.94rem + 0.35vw, 1.2rem);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .portal-section + .portal-section {
+      margin-top: clamp(2rem, 1.5rem + 1.8vw, 2.85rem);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0 0 1rem;
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+      color: var(--text-main);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      container-type: inline-size;
+      background: var(--surface);
+      border: 2px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      padding: 1.35rem;
+      display: grid;
+      gap: 0.85rem;
+      align-content: start;
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .card > svg {
+      width: 4.25rem;
+      height: 4.25rem;
+      border-radius: 1rem;
+      padding: 0.7rem;
+      flex-shrink: 0;
+      background: var(--card-soft, var(--learn-soft));
+      color: var(--card-accent, var(--learn-accent));
+    }
+
+    .card header {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .badge {
+      justify-self: start;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--card-soft, var(--learn-soft));
+      color: var(--card-ink, var(--learn-ink));
+    }
+
+    .card h3 {
+      margin: 0;
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .card footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    .card-cta-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--card-accent, var(--learn-accent));
+    }
+
+    .secondary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .secondary-pill:hover {
+      background: #eef2f7;
+      border-color: #cbd5e1;
+    }
+
+    .secondary-pill:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Stretched primary link + elevated secondary controls */
+    .card:has(a.card-link) {
+      position: relative;
+    }
+
+    .card a.card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card a.card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .card a.card-link:focus-visible {
+      outline: none;
+    }
+
+    .card:has(a.card-link) a:not(.card-link),
+    .card:has(a.card-link) button {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card:has(a.card-link:hover) {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--card-accent, var(--learn-accent));
+    }
+
+    .card:has(a.card-link:focus-visible) {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+      border-color: var(--card-accent, var(--learn-accent));
+    }
+
+    /* Adapt card layout based on its own inline container width */
+    @container (min-width: 27rem) {
+      .card:has(> svg) {
+        grid-template-columns: auto 1fr;
+        column-gap: 1.15rem;
+      }
+
+      .card:has(> svg) > svg {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+      }
+
+      .card:has(> svg) > :not(svg) {
+        grid-column: 2;
+      }
+    }
+
+    .theme-learn {
+      --card-accent: var(--learn-accent);
+      --card-soft: var(--learn-soft);
+      --card-ink: var(--learn-ink);
+    }
+
+    .theme-game {
+      --card-accent: var(--game-accent);
+      --card-soft: var(--game-soft);
+      --card-ink: var(--game-ink);
+    }
+
+    .theme-champ {
+      --card-accent: var(--champ-accent);
+      --card-soft: var(--champ-soft);
+      --card-ink: var(--champ-ink);
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 1.25rem 1rem 1.75rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .site-footer a {
+      color: var(--learn-ink);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        transition: none;
+      }
+      .card:has(a.card-link:hover) {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <header class="hero">
+      <span class="hero-pill">✨ İnteraktif Matematik Etkinlikleri</span>
+      <h1>Ritmik Sayma Öğretim &amp; Oyunlar</h1>
+      <p>2'şerden 10'ara ileri ve geri ritmik saymayı adım adım öğren, ardından oyunlarla pekiştir.</p>
+    </header>
+
+    <section class="portal-section" aria-labelledby="heading-learn">
+      <h2 id="heading-learn" class="section-heading">📚 Ritmik Sayma Öğretim</h2>
+      <div class="card-grid">
+        <article class="card theme-learn">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="6" y="12" width="52" height="40" rx="8" stroke="currentColor" stroke-width="4" />
+            <path d="M16 38C21 26 27 26 32 38C37 26 43 26 48 38" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <circle cx="16" cy="40" r="4" fill="currentColor" />
+            <circle cx="32" cy="40" r="4" fill="currentColor" />
+            <circle cx="48" cy="40" r="4" fill="currentColor" />
+          </svg>
+          <header>
+            <span class="badge">1. Adım · Konuyu Kavra</span>
+            <h3><a class="card-link" href="./Ritmik-Sayma-Futbol/?screen=pond">Sahaya Çık — Ritmik Sayma Öğretimi</a></h3>
+          </header>
+          <p>2'şerden 10'ara ileri ve geri ritmik saymayı görsel adımlar, sesli okuma, ipuçları ve örnek gösterimle keşfet.</p>
+          <footer>
+            <span class="card-cta-hint">Öğretime Başla →</span>
+            <a class="secondary-pill" href="./Ritmik-Sayma-Futbol/">Tüm Öğretim Menüsü</a>
+          </footer>
+        </article>
+
+        <article class="card theme-learn">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M14 22H50L45 50H19L14 22Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            <path d="M22 22C22 14 42 14 42 22" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <circle cx="26" cy="35" r="4" fill="currentColor" />
+            <circle cx="38" cy="35" r="4" fill="currentColor" />
+            <circle cx="32" cy="43" r="4" fill="currentColor" />
+          </svg>
+          <header>
+            <span class="badge">2. Adım · Konuyu Pekiştir</span>
+            <h3><a class="card-link" href="./Ritmik-Sayma-Futbol/?screen=workshop">Top Atölyesi — Gruplayarak Sayma</a></h3>
+          </header>
+          <p>Kovalarla topları sepete gruplar hâlinde aktar; açık sayı ve gizli sayı tahmin modlarıyla ritmik saymayı somutlaştır.</p>
+          <footer>
+            <span class="card-cta-hint">Atölyeyi Aç →</span>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="portal-section" aria-labelledby="heading-games">
+      <h2 id="heading-games" class="section-heading">🎮 Ritmik Sayma Oyunları</h2>
+      <div class="card-grid">
+        <article class="card theme-game">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M18 52L26 12H38L46 52" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <path d="M22 26H42M20 38H44" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <circle cx="32" cy="19" r="5" fill="currentColor" />
+          </svg>
+          <header>
+            <span class="badge">3D Koşu Oyunu</span>
+            <h3><a class="card-link" href="./Ritmik-Subway/">Ritmik Subway 3D — Sayı Koşusu</a></h3>
+          </header>
+          <p>Üç şeritli 3D parkurda tren ve bariyerleri aş, sıradaki doğru ritmik sayıları toplayarak parkuru tamamla.</p>
+          <footer>
+            <span class="card-cta-hint">Oyunu Başlat →</span>
+          </footer>
+        </article>
+
+        <article class="card theme-champ">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M20 14H44V26C44 33 39 38 32 38C25 38 20 33 20 26V14Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            <path d="M20 18H12V24C12 28 15 31 20 31M44 18H52V24C52 28 49 31 44 31" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M32 38V48M22 48H42" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          </svg>
+          <header>
+            <span class="badge">Turnuva &amp; Mini Oyunlar</span>
+            <h3><a class="card-link" href="./Ritmik-Sayma-Futbol/?screen=challenge">Ritmik Futbol — Şampiyonluk Meydan Okuması</a></h3>
+          </header>
+          <p>Süreli şampiyonluk maçlarında şut çek, Hatalı Pas, Orta Saha, Altın Kupa ve Stadyum Ritim oyunlarıyla yarış.</p>
+          <footer>
+            <span class="card-cta-hint">Turnuvaya Gir →</span>
+            <a class="secondary-pill" href="./Ritmik-Sayma-Futbol/">Futbol Ana Ekranı</a>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    egitim.japonyacokyalniz.com · <a href="https://japonyacokyalniz.com" rel="noopener">japonyacokyalniz.com</a>
+  </footer>
+</body>
+</html>

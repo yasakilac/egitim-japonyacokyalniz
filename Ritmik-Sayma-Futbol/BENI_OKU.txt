@@ -1,0 +1,11 @@
+RİTMİK SAYMA — FUTBOL SÜRÜMÜ
+==============================
+
+BAŞKA BİR BİLGİSAYARDA TEK TUŞLA ÇALIŞTIRMA:
+1. Bu ZIP dosyasını bir klasöre çıkarın (tüm dosyalar aynı klasörde kalsın).
+2. Oyunu açmak için:
+   - Windows'ta: OYUNU_BASLAT_WINDOWS.bat (veya doğrudan index.html) dosyasına çift tıklayın.
+   - Mac'te: OYUNU_BASLAT_MAC.command (veya doğrudan index.html) dosyasına çift tıklayın.
+
+Not: Kurulum, sunucu veya internet bağlantısı gerektirmez; herhangi bir tarayıcıda (Chrome, Edge, Safari) anında çalışır!
+(İsteğe bağlı olarak Ayarlar menüsünden Gemini API anahtarı girilirse doğal Türkçe Gemini TTS seslendirme de aktif olur.)

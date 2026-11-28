@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ritmik Sayma — Futbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- Minimal Floating Corner Controls -->
+    <header id="top-hud" class="floating-hud">
+      <div class="hud-left">
+        <button id="btn-home" class="icon-pill hidden" title="Ana Sayfa">🏟️</button>
+      </div>
+
+      <div class="hud-right">
+        <div class="star-pill" title="Gol Puanları">
+          <span>⚽</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <button id="btn-settings" class="icon-pill settings-pill hidden" title="Ayarlar">
+          <span>⚙️</span>
+          <span class="pill-txt">Ayarlar</span>
+        </button>
+        <button id="btn-music" class="icon-pill active" title="Arka Plan Müziği Aç/Kapat">
+          <span id="music-icon">🎵</span>
+        </button>
+        <button id="btn-sound" class="icon-pill active" title="Ses Efektleri Aç/Kapat">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-analytics" class="icon-pill" title="Antrenör Raporu">📊</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <!-- ==================== HUB SCREEN ==================== -->
+      <section id="screen-hub" class="screen screen-hub active">
+        <div class="hub-bg-layer"></div>
+        <div class="hub-content">
+          <h1 class="hub-main-title">Ritmik Sayma</h1>
+
+          <div class="hub-actions">
+            <button class="portal-btn portal-pitch" id="enter-pond">
+              <span class="portal-emoji">⚽</span>
+              <span class="portal-name">Sahaya Çık</span>
+              <span class="portal-sub">Konuyu Kavra</span>
+            </button>
+
+            <button class="portal-btn portal-workshop" id="enter-workshop">
+              <span class="portal-emoji">🥅</span>
+              <span class="portal-name">Top Atölyesi</span>
+              <span class="portal-sub">Konuyu Pekiştir</span>
+            </button>
+
+            <button class="portal-btn portal-challenge" id="enter-challenge">
+              <span class="portal-emoji">🏆</span>
+              <span class="portal-name">Şampiyonluk</span>
+              <span class="portal-sub">Meydan Okuma</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORLD 1: FOOTBALL PITCH ==================== -->
+      <section id="screen-pond" class="screen screen-pond">
+        <div id="pond-bg" class="pond-bg-layer"></div>
+
+        <div id="pond-arena" class="pond-arena"></div>
+
+        <!-- Bottom-Left Upward "Maçlar" Menu -->
+        <div class="corner-dropup" id="pond-mode-dropup">
+          <div class="dropup-panel hidden" id="pond-mode-panel">
+            <button class="dropup-item active" data-mode="explore"><span>⚽</span> Antrenman</button>
+            <button class="dropup-item" data-mode="impostor"><span>🟨</span> Hatalı Pas</button>
+            <button class="dropup-item" data-mode="rescue"><span>🥅</span> Orta Saha</button>
+            <button class="dropup-item" data-mode="chest"><span>🏆</span> Altın Kupa</button>
+            <button class="dropup-item" data-mode="rhythm"><span>🎆</span> Stadyum Ritim</button>
+          </div>
+          <button class="corner-trigger pitch-trigger" id="btn-pond-modes">
+            <span>⚽</span>
+            <span id="pond-current-mode-label">Maçlar · Antrenman</span>
+            <span class="caret">▲</span>
+          </button>
+        </div>
+
+        <!-- Bottom-Right Upward "Kaçar Kaçar" Step Selector -->
+        <div class="corner-dropup corner-right" id="pond-step-dropup">
+          <div class="dropup-panel step-grid-panel hidden" id="pond-step-dropup-panel">
+            <button class="basket-size-btn active" data-step="2">2'şer</button>
+            <button class="basket-size-btn" data-step="3">3'er</button>
+            <button class="basket-size-btn" data-step="4">4'er</button>
+            <button class="basket-size-btn" data-step="5">5'er</button>
+            <button class="basket-size-btn" data-step="6">6'şar</button>
+            <button class="basket-size-btn" data-step="7">7'şer</button>
+            <button class="basket-size-btn" data-step="8">8'er</button>
+            <button class="basket-size-btn" data-step="9">9'ar</button>
+            <button class="basket-size-btn" data-step="10">10'ar</button>
+          </div>
+          <button class="corner-trigger step-trigger" id="btn-pond-step-menu">
+            <span>🔢</span>
+            <span id="pond-current-step-label">2'şer Say</span>
+            <span class="caret">▲</span>
+          </button>
+        </div>
+
+        <!-- Top-Right Pitch Settings Popover -->
+        <div class="settings-popover hidden" id="pond-settings-popover">
+          <div class="pop-header">
+            <span>⚙️ Saha Ayarları</span>
+            <button class="pop-close" data-close-pop="pond-settings-popover">✕</button>
+          </div>
+
+          <div class="pop-group">
+            <label>Kaçar Sayalım?</label>
+            <div class="pop-chips" id="pond-step-selector">
+              <button class="pop-chip active" data-step="2">2'şer</button>
+              <button class="pop-chip" data-step="3">3'er</button>
+              <button class="pop-chip" data-step="4">4'er</button>
+              <button class="pop-chip" data-step="5">5'er</button>
+              <button class="pop-chip" data-step="6">6'şar</button>
+              <button class="pop-chip" data-step="7">7'şer</button>
+              <button class="pop-chip" data-step="8">8'er</button>
+              <button class="pop-chip" data-step="9">9'ar</button>
+              <button class="pop-chip" data-step="10">10'ar</button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <label>Kaça Kadar?</label>
+            <div class="pop-chips" id="pond-max-chips">
+              <button class="pop-chip active" data-max="20">20</button>
+              <button class="pop-chip" data-max="30">30</button>
+              <button class="pop-chip" data-max="40">40</button>
+              <button class="pop-chip" data-max="50">50</button>
+              <button class="pop-chip" data-max="100">100</button>
+            </div>
+          </div>
+
+          <div class="pop-row-2">
+            <button class="pop-action-btn" id="pond-dir-btn">➡️ İleri</button>
+            <button class="pop-action-btn" id="pond-hint-btn">💡 İpucu: Açık</button>
+          </div>
+
+          <div class="pop-row-2">
+            <button class="pop-action-btn amber" id="pond-demo-btn">🥁 İzle</button>
+            <button class="pop-action-btn green" id="pond-restart-btn">🔄 Yeniden</button>
+          </div>
+
+          <div class="pop-group">
+            <label>🎵 Müzik Sesi (<span class="music-vol-readout">18</span>%)</label>
+            <input type="range" class="music-slider" min="0" max="100" value="18" />
+          </div>
+
+          <div class="pop-group">
+            <label>🎙️ Gemini TTS (Doğal Türkçe Ses)</label>
+            <div class="tts-key-row">
+              <input type="password" class="tts-key-input" placeholder="Gemini API Anahtarı..." />
+              <button class="tts-save-btn">Kaydet</button>
+            </div>
+            <div class="tts-status-line"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORLD 2: FOOTBALL BALL & BUCKET WORKSHOP ==================== -->
+      <section id="screen-workshop" class="screen screen-workshop">
+        <div class="workshop-bg-layer"></div>
+
+        <div class="ws-toast-hint hidden" id="ws-hint-pill"></div>
+
+        <div id="workshop-arena" class="ws-game-stage">
+          <!-- LEFT: Translucent Mesh Football Goal-Basket + Scoreboard + Quick Hide -->
+          <div class="ws-crate-station ws-left-station" id="ws-drop-zone">
+            <div class="mesh-basket-wrap basket-left" id="ws-left-crate">
+              <div class="basket-rim basket-rim-goal"></div>
+              <div class="basket-mesh-body">
+                <div class="basket-items-layer" id="ws-poured-pile"></div>
+                <div class="basket-net-overlay"></div>
+              </div>
+              <div class="basket-base-bar base-goal">
+                <div class="crate-counter-val" id="ws-counter-value">0</div>
+                <button class="quick-hide-btn" id="btn-ws-quick-hide" title="Sayıyı Hızlıca Gizle / Göster">🙈</button>
+              </div>
+              <div class="crate-counter-trail" id="ws-counter-trail"></div>
+            </div>
+          </div>
+
+          <!-- CENTER: Interactive Draggable Ball-Bucket -->
+          <div class="ws-center-station">
+            <div class="draggable-bucket" id="active-bucket" role="button" tabindex="0" aria-label="Kova"></div>
+            <div class="ws-center-quick-btns">
+              <button class="ws-float-cta hidden" id="btn-ws-open-guess">🎯 Tahmin Et!</button>
+              <button class="ws-float-cta green hidden" id="btn-ws-next-level">Sonraki ➡️</button>
+            </div>
+          </div>
+
+          <!-- RIGHT: Translucent Mesh Football Training Ball-Cart -->
+          <div class="ws-crate-station ws-right-station" id="ws-supply-zone">
+            <div class="mesh-basket-wrap basket-right" id="ws-right-crate">
+              <div class="basket-rim basket-rim-supply"></div>
+              <div class="basket-mesh-body">
+                <div class="basket-items-layer" id="ws-supply-pool"></div>
+                <div class="basket-net-overlay"></div>
+              </div>
+              <div class="basket-base-bar base-supply">
+                <div class="crate-supply-count" id="ws-supply-count">?</div>
+                <button class="quick-hide-btn hidden-active" id="btn-ws-right-hide" title="Sağ Sepet Sayısını Göster / Gizle">👀</button>
+              </div>
+              <div class="basket-wheels">
+                <span class="cart-wheel"></span>
+                <span class="cart-wheel"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Upward Bucket Selector -->
+        <div class="corner-dropup" id="ws-bucket-dropup">
+          <div class="dropup-panel bucket-grid-panel hidden" id="ws-bucket-panel"></div>
+          <button class="corner-trigger bucket-trigger" id="btn-ws-bucket-menu">
+            <span>🪣</span>
+            <span id="ws-selected-bucket-lbl">2'lik Kova</span>
+            <span class="caret">▲</span>
+          </button>
+        </div>
+
+        <!-- Bottom-Right Upward Basket Total Selector (20'lik Sepet, 30'luk Sepet...) -->
+        <div class="corner-dropup corner-right" id="ws-basket-dropup">
+          <div class="dropup-panel basket-size-panel hidden" id="ws-basket-size-panel"></div>
+          <button class="corner-trigger basket-size-trigger" id="btn-ws-basket-menu">
+            <span>🧺</span>
+            <span id="ws-selected-basket-lbl">20'lik Sepet</span>
+            <span class="caret">▲</span>
+          </button>
+        </div>
+
+        <!-- Top-Right Workshop Settings Popover -->
+        <div class="settings-popover hidden" id="ws-settings-popover">
+          <div class="pop-header">
+            <span>⚙️ Atölye Ayarları</span>
+            <button class="pop-close" data-close-pop="ws-settings-popover">✕</button>
+          </div>
+
+          <div class="pop-group">
+            <label>Oyun Aşaması</label>
+            <div class="pop-row-2">
+              <button class="pop-chip active" data-wsmode="discover" id="btn-ws-discover">👀 Sayı Görünür</button>
+              <button class="pop-chip" data-wsmode="game" id="btn-ws-game">🙈 Gizli Sayı</button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <label>Özel Miktar (<strong id="ws-qty-readout">20</strong>)</label>
+            <div class="pop-custom-qty">
+              <button class="qty-step-btn" id="qty-minus">−</button>
+              <input type="number" id="teacher-count-input" min="2" max="100" value="20" />
+              <button class="qty-step-btn" id="qty-plus">+</button>
+              <button class="apply-qty-btn" id="btn-apply-qty">Ayarla</button>
+            </div>
+            <div class="pop-row-2" style="margin-top:6px;">
+              <button class="pop-chip active" id="btn-ws-auto">🚀 Otomatik (Sv. <span id="ws-level-badge">1</span>)</button>
+              <button class="pop-chip" id="btn-ws-reset">🔄 Baştan Al</button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <label>Malzeme Seç</label>
+            <div class="item-picker" id="ws-item-picker"></div>
+          </div>
+
+          <div class="pop-group">
+            <label>🎵 Müzik Sesi (<span class="music-vol-readout">18</span>%)</label>
+            <input type="range" class="music-slider" min="0" max="100" value="18" />
+          </div>
+
+          <div class="pop-group">
+            <label>🎙️ Gemini TTS (Doğal Türkçe Ses)</label>
+            <div class="tts-key-row">
+              <input type="password" class="tts-key-input" placeholder="Gemini API Anahtarı..." />
+              <button class="tts-save-btn">Kaydet</button>
+            </div>
+            <div class="tts-status-line"></div>
+          </div>
+        </div>
+
+        <div id="drag-ghost-bucket" class="drag-ghost-bucket hidden"></div>
+        <div id="ws-fly-layer" class="ws-fly-layer"></div>
+
+        <!-- Hidden-Number Game Mode Guessing Modal -->
+        <div id="ws-guess-overlay" class="ws-guess-overlay hidden">
+          <div class="guess-card">
+            <div class="guess-mascot">⚽🎯</div>
+            <h3 id="guess-title">Toplam Kaç Tane?</h3>
+            <div class="guess-display-wrap">
+              <div class="guess-display" id="guess-input-display">?</div>
+              <button class="guess-clear-btn" id="guess-backspace" title="Sil">⌫</button>
+            </div>
+            <div class="guess-quick-choices" id="guess-quick-choices"></div>
+            <div class="guess-numpad" id="guess-numpad">
+              <button data-digit="1">1</button>
+              <button data-digit="2">2</button>
+              <button data-digit="3">3</button>
+              <button data-digit="4">4</button>
+              <button data-digit="5">5</button>
+              <button data-digit="6">6</button>
+              <button data-digit="7">7</button>
+              <button data-digit="8">8</button>
+              <button data-digit="9">9</button>
+              <button data-digit="0">0</button>
+              <button class="numpad-submit" id="guess-submit">Şut Çek &amp; Kontrol Et! ⚽</button>
+            </div>
+            <div class="guess-feedback hidden" id="guess-feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORLD 3: CHAMPIONSHIP CHALLENGE ==================== -->
+      <section id="screen-challenge" class="screen screen-challenge">
+        <div class="challenge-bg-layer"></div>
+        <div id="challenge-arena" class="challenge-arena"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== GRAND EXPANDING TROPHY VICTORY OVERLAY ==================== -->
+  <div id="trophy-victory-overlay" class="trophy-victory-overlay hidden">
+    <div class="sunburst-rays"></div>
+    <div class="trophy-victory-content">
+      <div class="victory-visual-pair">
+        <img src="assets/golden-trophy.png" alt="Şampiyonluk Kupası" class="victory-trophy-zoom" />
+        <img src="assets/mascot-striker.png" alt="Şampiyon 7" class="victory-striker-cheer" />
+      </div>
+      <h2 class="victory-headline" id="victory-headline">GOOOOL! ŞAMPİYON!</h2>
+      <p class="victory-sub" id="victory-sub">Harika bir ritmik seri!</p>
+      <button class="victory-cta" id="btn-victory-continue">Devam Et ⚽</button>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER / PARENT ANALYTICS MODAL ==================== -->
+  <div id="modal-analytics" class="modal-backdrop hidden">
+    <div class="modal-card analytics-modal">
+      <div class="modal-header">
+        <div>
+          <h2>📊 Antrenör Raporu</h2>
+          <p class="modal-sub">Oyun içi performans özeti</p>
+        </div>
+        <button class="modal-close" id="close-analytics" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" id="analytics-body"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary-danger" id="btn-reset-stats">🗑️ Sıfırla</button>
+        <button class="btn-primary-ok" id="btn-ok-analytics">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CELEBRATION TOAST ==================== -->
+  <div id="celebration-toast" class="celebration-toast hidden">
+    <div class="celebration-inner">
+      <div class="celeb-emoji" id="celeb-emoji">⚽</div>
+      <div class="celeb-text">
+        <h3 id="celeb-title">GOOOOL!</h3>
+        <p id="celeb-msg">+3 Gol Puanı!</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/svg-art.js"></script>
+  <script src="js/pond-game.js"></script>
+  <script src="js/bucket-game.js"></script>
+  <script src="js/challenge-game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

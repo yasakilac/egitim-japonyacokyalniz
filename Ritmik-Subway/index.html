@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ritmik Subway 3D — Sayı Koşusu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="game-root">
+    <!-- Full-Screen 3D WebGL Three.js Canvas -->
+    <canvas id="subway-canvas"></canvas>
+    <!-- Floating HTML Feedback Layer -->
+    <div id="fx-overlay" class="fx-overlay"></div>
+
+    <!-- ==================== IN-GAME TOP HUD ==================== -->
+    <header id="game-hud" class="game-hud hidden">
+      <div class="hud-row-top">
+        <div class="hud-left">
+          <button id="btn-back-menu" class="hud-pill" type="button">Menü</button>
+          <div class="hud-pill hud-rule-pill" id="hud-rule-pill">2'şer · Hedef: 20</div>
+          <div class="hud-pill hud-lives" id="hud-lives">Can: 3/3</div>
+          <div class="hud-pill hud-shield hidden" id="hud-shield">Kalkan</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill hud-score">Puan: <span id="hud-score">0</span></div>
+          <button id="btn-hud-music" class="hud-pill active" type="button">Müzik: Açık</button>
+          <button id="btn-hud-sound" class="hud-pill active" type="button">Ses: Açık</button>
+          <button id="btn-hud-pause" class="hud-pill" type="button">Duraklat</button>
+        </div>
+      </div>
+
+      <!-- Collected Numbers Strip -->
+      <div class="collected-strip-wrap">
+        <div class="collected-strip" id="collected-strip">
+          <span class="strip-placeholder">Sıradaki doğru sayıyı yakala</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== START SETUP SCREEN ==================== -->
+    <section id="overlay-start" class="overlay-screen">
+      <div class="setup-card">
+        <div class="setup-title-wrap">
+          <h1>Ritmik Subway 3D</h1>
+          <p class="setup-subtitle">Doğru sayıları topla, engelleri aş.</p>
+        </div>
+
+        <div class="glb-status-pill" id="glb-status-pill">3D modeller yükleniyor...</div>
+
+        <div class="setup-row-2">
+          <div class="setup-section">
+            <label for="select-step">Kaçar Sayılsın</label>
+            <select id="select-step" class="setup-select">
+              <option value="2" selected>2'şer</option>
+              <option value="3">3'er</option>
+              <option value="4">4'er</option>
+              <option value="5">5'er</option>
+              <option value="6">6'şar</option>
+              <option value="7">7'şer</option>
+              <option value="8">8'er</option>
+              <option value="9">9'ar</option>
+              <option value="10">10'ar</option>
+            </select>
+          </div>
+
+          <div class="setup-section">
+            <label for="select-max">Kaçta Bitsin</label>
+            <select id="select-max" class="setup-select">
+              <option value="20" selected>20</option>
+              <option value="30">30</option>
+              <option value="40">40</option>
+              <option value="50">50</option>
+              <option value="60">60</option>
+              <option value="80">80</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-more-settings" class="more-settings-btn" type="button">Daha Fazla Ayar</button>
+
+        <div id="more-settings-panel" class="more-settings-panel hidden">
+          <div class="setup-row-2">
+            <div class="setup-section">
+              <label for="select-dir">Yön</label>
+              <select id="select-dir" class="setup-select">
+                <option value="1" selected>İleri</option>
+                <option value="-1">Geri</option>
+              </select>
+            </div>
+
+            <div class="setup-section">
+              <label for="select-speed">Başlangıç Hızı</label>
+              <select id="select-speed" class="setup-select">
+                <option value="slow" selected>Yavaş</option>
+                <option value="normal">Normal</option>
+                <option value="fast">Hızlı</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setup-row-2">
+            <div class="setup-section">
+              <label for="select-lives">Can Sayısı</label>
+              <select id="select-lives" class="setup-select">
+                <option value="3" selected>3 Can</option>
+                <option value="5">5 Can</option>
+                <option value="1">1 Can</option>
+              </select>
+            </div>
+
+            <div class="setup-section">
+              <label for="start-vol-slider">Müzik Sesi (<span id="start-vol-txt">28</span>%)</label>
+              <input type="range" id="start-vol-slider" class="vol-slider" min="0" max="100" value="28" />
+            </div>
+          </div>
+        </div>
+
+        <button class="start-run-btn" id="btn-start-run" type="button" disabled>Başla</button>
+        <div class="controls-mini-tip">Ekranda sağa, sola, yukarı ve aşağı kaydırarak hareket et.</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAUSE OVERLAY ==================== -->
+    <section id="overlay-pause" class="overlay-screen hidden">
+      <div class="result-card">
+        <h2>Duraklatıldı</h2>
+        <div class="setup-section" style="width:100%;">
+          <label for="pause-vol-slider">Müzik Sesi</label>
+          <input type="range" id="pause-vol-slider" class="vol-slider" min="0" max="100" value="28" />
+        </div>
+        <div class="result-actions">
+          <button class="btn-go" id="btn-resume" type="button">Devam Et</button>
+          <button class="btn-alt" id="btn-pause-menu" type="button">Ana Menü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME OVER OVERLAY ==================== -->
+    <section id="overlay-gameover" class="overlay-screen hidden">
+      <div class="result-card gameover-card">
+        <h2 class="mistake-headline" id="go-headline">Tekrar dene, yapabilirsin!</h2>
+        <p class="mistake-detail" id="go-detail">Hazırsan yeniden başla, yapabilirsin!</p>
+
+        <div class="collected-recap" id="go-recap"></div>
+
+        <div class="res-stats">
+          <span>Puan: <b id="go-score">0</b></span>
+          <span>Kombo: <b id="go-combo">x0</b></span>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-go" id="btn-retry" type="button">Tekrar Dene</button>
+          <button class="btn-alt" id="btn-go-menu" type="button">Ana Menü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VICTORY OVERLAY ==================== -->
+    <section id="overlay-victory" class="overlay-screen hidden">
+      <div class="sunburst-bg"></div>
+      <div class="result-card victory-card">
+        <h2 class="victory-title">Tebrikler, Parkur Tamamlandı!</h2>
+        <p class="victory-sub" id="vic-sub">Tüm sayıları topladın.</p>
+
+        <div class="collected-recap" id="vic-recap"></div>
+
+        <div class="res-stats">
+          <span>Puan: <b id="vic-score">0</b></span>
+          <span>En İyi Kombo: <b id="vic-combo">x0</b></span>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-go" id="btn-vic-next" type="button">Yeniden Oyna</button>
+          <button class="btn-alt" id="btn-vic-menu" type="button">Ana Menü</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/turkish.js"></script>
+  <script src="js/audio.js"></script>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

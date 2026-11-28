@@ -1,0 +1,20 @@
+RİTMİK SUBWAY 3D (Three.js + GLTFLoader)
+========================================
+
+TEK TUŞLA ÇALIŞTIRMA:
+1. ZIP dosyasını bir klasöre çıkarın.
+2. Mac'te: OYUNU_BASLAT_MAC.command dosyasına çift tıklayın.
+   Windows'ta: OYUNU_BASLAT_WINDOWS.bat dosyasına çift tıklayın.
+   (3D .glb modellerini tarayıcıda güvenle açmak için yerel sunucuyu otomatik başlatır.)
+
+KENDİ 3D MODELLERİNİ DEĞİŞTİRME:
+models/ klasöründeki şu dosyaların yerine kendi Blender / Mixamo .glb dosyalarını aynı isimle koyabilirsin:
+- models/character.glb  (Run, Jump, Slide animasyonları otomatik eşleşir)
+- models/train.glb      (Metro treni — şeride otomatik ölçeklenir)
+- models/spectator.glb  (Kenar seyircileri — Cheer animasyonu otomatik çalışır)
+
+KONTROLLER:
+- Sol / Sağ Ok (veya A / D): Şerit değiştir
+- Space / Yukarı Ok (veya W): Zıpla (alçak bariyerler & tren çatıları)
+- Aşağı Ok (veya S): Eğil / Kay (yüksek bariyerlerin altından geç & havadan hızlı in!)
+- Mouse / Dokunmatik: Şeride tıkla veya sola/sağa/yukarı/aşağı kaydır!
