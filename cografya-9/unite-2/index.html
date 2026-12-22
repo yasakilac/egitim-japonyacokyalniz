@@ -302,7 +302,7 @@ html, body { font-family: var(--a2-font) !important; }
 const START_HASH=location.hash;   // açılış bağlantısı: render adresi değiştirmeden önce oku
 const $=id=>document.getElementById(id);
 const ASSET='../_ortak/';   // ortak dosyalar: sozluk.js, qrcode.js (uygulama site/_ortak/ içine koyar)
-let page=1, mode=1, zm=1, fitMode='height', drawTool='pointer', drawing=false, last=null;
+let page=1, mode=2, zm=1, fitMode='height', drawTool='pointer', drawing=false, last=null;
 let view='page', curAct=null;   // 'page' = tüm sayfa · 'act' = tek etkinlik
 const app=$('app'), stage=$('stage'), pagesEl=$('pages'), ws=$('workspace');
 const mqSide=matchMedia('(max-width:1000px)'), mqNarrow=matchMedia('(max-width:900px)'), mqPhone=matchMedia('(max-width:760px)');
@@ -541,7 +541,8 @@ $('prevTop').onclick=prev;$('nextTop').onclick=next;   // üst oklar sayfa gezin
  $('toc').innerHTML=h;
  document.querySelectorAll('.pgrow,.konu').forEach(b=>b.onclick=()=>{go(+b.dataset.page);if(mqSide.matches)side(false)});
 })();
-function side(open){app.classList.toggle('side-open',open);$('sideTab').setAttribute('aria-expanded',open);$('sideTab').textContent=open?'‹':'›';if(!mqSide.matches)store.set('kb:side',open?'1':'0')}
+function side(open){clearTimeout(sideOto);app.classList.toggle('side-open',open);$('sideTab').setAttribute('aria-expanded',open);$('sideTab').textContent=open?'‹':'›'}
+let sideOto=0;   // açılışta menü 3 sn görünür, sonra kapanır; kullanıcı açınca yalnız kendisi kapatır
 $('sideTab').onclick=()=>side(!app.classList.contains('side-open'));
 $('backdrop').onclick=()=>side(false);
 
@@ -710,9 +711,9 @@ ws.addEventListener('touchend',e=>{
 },{passive:true});
 
 /* ── ekran boyutu değişince varsayılan durumlar ── */
-function applyViewport(){side(mqSide.matches?false:store.get('kb:side')!=='0');render()}
+function applyViewport(){render()}
 [mqSide,mqNarrow,mqPhone].forEach(m=>m.addEventListener('change',applyViewport));
-applyViewport();
+side(true);sideOto=setTimeout(()=>side(false),3000);applyViewport();
 {const m=START_HASH.match(/^#(a\d+|p\d+|oz\d+)$/);if(m)m[1].startsWith('oz')?KR.ozetAc(+m[1].slice(2)):m[1][0]==='a'?openAct(m[1]):go(+m[1].slice(1))}KR.basla();   // bağlantı: #a5 etkinlik, #p3 sayfa
 
 </script>

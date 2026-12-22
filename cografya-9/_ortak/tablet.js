@@ -3,7 +3,7 @@
    el_, esc, store, sfx, cropImg, makeSlice, spkBtn, srcFor, ttsStop… shell.html'den gelir. */
 let OLC=1,AKTIF=null;   // tabletin ölçeği · açık tablet
 const RENK=['#00798a','#b3560a','#1c7340','#1d4a9c','#9b1230'];
-const otoSes=()=>store.get('kb:oto')!=='0';
+const otoSes=()=>store.get('kb:oto')==='1';   // sesli okuma kullanıcı açınca başlar
 function oku(liste){   // metinleri sırayla okur (hazır Microsoft sesi)
  ttsStop();const git=i=>{if(i>=liste.length)return;const s=srcFor(liste[i]);if(!s){git(i+1);return}player=new Audio(s);player.onended=()=>git(i+1);player.play().catch(()=>{})};git(0);
 }
