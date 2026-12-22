@@ -12,7 +12,7 @@ const ROL=(()=>{
  O.al=id=>oku(LS(),'rol:ogr:'+id,null);
  O.kaydet=R=>yaz(LS(),'rol:ogr:'+R.id,R);
  O.hepsi=on=>{const L=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(on||'rol:ogr:')){const r=oku(LS(),k,null);if(r)L.push(r)}}}catch{}return L.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))};
- O.sil=id=>{try{Object.keys(localStorage).filter(k=>k==='rol:ogr:'+id||k.startsWith('o:'+id+':')).forEach(k=>localStorage.removeItem(k))}catch{}};
+ O.sil=id=>{try{Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k==='rol:ogr:'+id||k.startsWith('o:'+id+':')).forEach(k=>localStorage.removeItem(k))}catch{}};
  O.bos=(ad,kod)=>({id:Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>(b%36).toString(36)).join('')+Date.now().toString(36),ad,kod:kod||'',acts:{},yan:{},gun:{},gonder:{},donut:{},yok:{}});
  O.ben=()=>{const a=O.aktif();return a&&a.rol==='ogrenci'?O.al(a.id):null};
  O.degistir=(id,f)=>{const R=O.al(id);if(!R)return null;f(R);O.kaydet(R);return R};   // yazmadan önce yeniden okunur: başka sekmenin yazdığı ezilmez

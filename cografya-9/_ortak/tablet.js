@@ -201,8 +201,8 @@ OYUN.yoklama=d=>{
  S.goster=()=>{const eksik=L.filter(e=>!e.bitti).length;
   if(eksik){S.el.innerHTML='<div class="t-kupa">✋</div><h2>'+eksik+' soru cevapsız</h2><p>Geri dönüp bütün soruları cevapla.</p>';return}
   const p=on?L.filter((e,i)=>e.secim===d.items[i].ans).length:L.reduce((s,e)=>s+e.ok,0);store.set(K+d.asama,String(p));KR.yok(d.asama,p,n);
-  if(on){S.el.innerHTML='<div class="t-kupa">🗂️</div><h2>Kaydedildi</h2><p>Doğru cevaplar şimdi gösterilmez. Ünitenin sonunda (s. 31) aynı soruları yeniden çözüp gelişimini göreceksin.</p>';return}
-  const o=store.get(K+'on');S.el.innerHTML='<div class="t-kupa">📈</div><h2>Gelişimin</h2><div class="t-barlar">'+(o!==''?cub('Ünite başı',+o):'<p>Ünite başı yoklamasını (s. 13) çözmediğin için karşılaştırma yok.</p>')+cub('Ünite sonu',p)+'</div>';konfeti(S.el,40);sfx('ok')};
+  if(on){S.el.innerHTML='<div class="t-kupa">🗂️</div><h2>Kaydedildi</h2><p>Doğru cevaplar şimdi gösterilmez. Ünitenin sonunda (s. '+((BOOK.acts.find(x=>x.ix.type==='yoklama'&&x.ix.asama==='son')||{}).page||'')+') aynı soruları yeniden çözüp gelişimini göreceksin.</p>';return}
+  const o=store.get(K+'on');S.el.innerHTML='<div class="t-kupa">📈</div><h2>Gelişimin</h2><div class="t-barlar">'+(o!==''?cub('Ünite başı',+o):'<p>Ünite başı yoklamasını (s. '+((BOOK.acts.find(x=>x.ix.type==='yoklama'&&x.ix.asama==='on')||{}).page||'')+') çözmediğin için karşılaştırma yok.</p>')+cub('Ünite sonu',p)+'</div>';konfeti(S.el,40);sfx('ok')};
  S.temizle=()=>store.set(K+d.asama,'');return[...L,S]};
 function sonEkran(L){   // puanlı etkinliklerin sonunda yıldızlar
  const S=ekran('t-son',[]);S.sonuc=true;
