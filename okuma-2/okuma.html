@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Okuma</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#142033;font-family:'Baloo 2','Andika',system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 600px at 10% 5%,color-mix(in srgb,var(--c1) 70%,transparent),transparent 62%),radial-gradient(900px 700px at 95% 95%,color-mix(in srgb,var(--c2) 70%,transparent),transparent 62%),linear-gradient(160deg,#162447,#1d2d5a 60%,#2a2a5a)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.sp{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.7;transform:scale(1.2)}}
+#top{position:absolute;left:0;top:0;width:1280px;height:76px}
+#back{position:absolute;left:24px;top:14px;width:62px;height:50px;border-radius:16px;background:#ffffff26;color:#fff;text-decoration:none;font:800 36px/50px 'Baloo 2',system-ui;text-align:center}
+#tabs{position:absolute;left:0;width:1280px;top:16px;display:flex;justify-content:center;gap:14px}
+.tb{width:170px;height:44px;border-radius:22px;background:#ffffff22;color:#ffffffaa;font:800 25px/44px 'Baloo 2',system-ui;text-align:center;cursor:pointer;transition:all .3s}
+.tb.on{background:linear-gradient(90deg,var(--c2),var(--c1));color:#fff;box-shadow:0 0 22px color-mix(in srgb,var(--c2) 70%,transparent)}
+#ttl{position:absolute;right:26px;top:20px;font:800 26px/40px 'Baloo 2';color:#ffffffcc;max-width:340px;text-align:right}
+#view{position:absolute;left:0;top:76px;width:1280px;height:644px}
+.btn{position:absolute;border:0;cursor:pointer;color:#fff;font:800 36px 'Baloo 2',system-ui,sans-serif;border-radius:999px;padding:0 34px;height:76px;box-shadow:0 7px 0 var(--d),0 14px 22px #0006;background:var(--b);transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--d),0 6px 10px #0006}
+.bl{--b:#3b82f6;--d:#1e40af}.rd{--b:#ef4444;--d:#991b1b}.yl{--b:#eab308;--d:#a16207;color:#3a2a00}.gr{--b:#22c55e;--d:#15803d}.pr{--b:#8b5cf6;--d:#5b21b6}.gy{--b:#64748b;--d:#334155}
+.pulse{animation:pul .8s ease-in-out infinite alternate}
+@keyframes pul{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.chip{position:absolute;height:60px;border-radius:30px;padding:0 24px;border:0;background:#ffffff26;color:#fff;font:800 26px 'Baloo 2',system-ui;cursor:pointer;transition:all .2s}
+.chip.on{background:#fff;color:#1d2d5a;box-shadow:0 0 22px #fff8}
+/* kelime */
+#wcue{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c2));box-shadow:0 0 30px 10px color-mix(in srgb,var(--c2) 70%,transparent);display:none;transform:translate(-50%,-50%)}
+#wword{position:absolute;display:none;font:700 110px/1.1 'Andika',system-ui;color:#fff;text-shadow:0 6px 0 #0006,0 0 40px color-mix(in srgb,var(--c2) 80%,transparent);white-space:nowrap;transform:translate(-50%,-50%)}
+#wdots{position:absolute;left:0;width:1280px;top:12px;display:flex;justify-content:center;gap:10px}
+#wdots i{width:16px;height:16px;border-radius:50%;background:#ffffff33;transition:all .3s}
+#wdots i.on{background:var(--c2);box-shadow:0 0 14px var(--c2);transform:scale(1.25)}#wdots i.d{background:#ffffffaa}
+/* oku */
+#card{position:absolute;left:80px;top:24px;width:1120px;height:486px;border-radius:36px;background:#fffdf6;color:#1f2a44;padding:34px 44px;box-shadow:0 18px 40px #0007;font:400 44px/1.95 'Andika',system-ui}
+#card .w{display:inline;padding:2px 7px;border-radius:12px;transition:opacity .25s,background .15s;cursor:pointer;margin-right:0}
+#card .w.dim{opacity:.32}#card .w.cur{background:#ffd54a;box-shadow:0 3px 0 #d9a800;opacity:1;color:#12182b;font-weight:700}
+#card .w.past{opacity:.8}
+#pdots{position:absolute;left:0;width:1280px;top:524px;display:flex;justify-content:center;gap:12px}
+#pdots i{width:18px;height:18px;border-radius:50%;background:#ffffff44}#pdots i.on{background:var(--c2);transform:scale(1.3)}
+/* sorular */
+#qimg{position:absolute;left:60px;top:44px;width:520px;height:390px;border-radius:34px;overflow:hidden;box-shadow:0 18px 40px #0007;border:6px solid #ffffffcc;background:#fff}
+#qimg svg{width:100%;height:100%;display:block}
+#qtxt{position:absolute;left:630px;top:40px;width:600px;font:800 44px/1.2 'Baloo 2',system-ui;text-shadow:0 4px 0 #0006}
+.opt{position:absolute;left:630px;width:590px;min-height:96px;border-radius:28px;border:0;color:#fff;font:800 33px/1.15 'Baloo 2',system-ui;text-align:left;padding:10px 26px;cursor:pointer;box-shadow:0 8px 0 var(--d),0 16px 22px #0007;background:var(--b);transition:transform .12s,filter .2s}
+.opt:hover{filter:brightness(1.14);transform:translateY(-3px)}
+.opt.ok{--b:#22c55e;--d:#15803d;animation:pul .5s 2 alternate}.opt.no{--b:#9a3412;--d:#431407;animation:shake .45s;opacity:.7}
+.o0{--b:#3b82f6;--d:#1e40af}.o1{--b:#ef4444;--d:#991b1b}.o2{--b:#d99a06;--d:#8a5e00}
+#qpips{position:absolute;left:0;width:1280px;top:8px;display:flex;justify-content:center;gap:10px}
+#qpips i{width:50px;height:12px;border-radius:6px;background:#ffffff33}#qpips i.on{background:#fff}#qpips i.d{background:var(--c2)}
+.sq{position:absolute;width:360px;height:270px;border-radius:28px;overflow:hidden;border:6px solid #ffffffcc;box-shadow:0 14px 30px #0007;cursor:pointer;transition:transform .3s,border-color .3s;background:#fff}
+.sq svg{width:100%;height:100%;display:block}
+.sq .nm{position:absolute;right:12px;top:12px;width:62px;height:62px;border-radius:50%;background:var(--c2);color:#fff;font:800 40px/62px 'Baloo 2';text-align:center;box-shadow:0 4px 12px #0007;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.sq.bad{animation:shake .45s}
+#ov{position:absolute;inset:0;background:#0009;display:none;z-index:50}
+#ovc{position:absolute;left:100px;top:104px;width:1080px;height:580px;border-radius:30px;background:#fffdf6;color:#1f2a44;padding:30px 40px;font:400 30px/1.65 'Andika',system-ui;overflow:hidden;box-shadow:0 20px 50px #000a}
+#ovc .ev{background:#ffd54a;border-radius:10px;padding:1px 6px;box-shadow:0 3px 0 #d9a800;font-weight:700}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:60}
+.st{position:absolute;font-size:44px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(240deg);opacity:0}}
+.big{position:absolute;left:0;width:1280px;text-align:center;font:800 90px 'Baloo 2';text-shadow:0 6px 0 #0006}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="top"><a id="back" href="./">‹</a><div id="tabs"><div class="tb" data-s="0">Kelime</div><div class="tb" data-s="1">Oku</div><div class="tb" data-s="2">Sorular</div></div><div id="ttl"></div></div>
+  <div id="view"></div>
+  <div id="ov"><div id="ovc"></div><button class="btn gy" id="ovx" style="right:110px;top:16px;width:160px;padding:0;height:68px">Kapat</button></div>
+  <div id="fx"></div>
+</div>
+<script src="okuma-veri.js"></script>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),view=$('#view'),fx=$('#fx');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+for(let i=0;i<22;i++){const d=document.createElement('div');d.className='sp';const z=3+Math.random()*7;d.style.cssText=`left:${Math.random()*1280}px;top:${Math.random()*720}px;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s`;stage.insertBefore(d,stage.firstChild)}
+const mi=Math.max(0,Math.min(TEXTS.length-1,(+new URLSearchParams(location.search).get('m')||1)-1));
+const T=TEXTS[mi];
+document.documentElement.style.setProperty('--c1',T.renk[0]);document.documentElement.style.setProperty('--c2',T.renk[1]);
+$('#ttl').textContent=T.baslik;document.title=T.baslik+' — Okuma';
+let step=0,tok=0;
+const el=(tag,cls,html,st,par)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;if(st)d.style.cssText=st;(par||view).appendChild(d);return d};
+function burst(x,y,n=14){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='st';s.textContent='★';s.style.cssText=`left:${x}px;top:${y}px;color:${['#fde047','#67e8f9','#f9a8d4','#86efac'][i%4]};--x:${(Math.random()-.5)*560}px;--y:${(Math.random()-.8)*380}px`;fx.appendChild(s);setTimeout(()=>s.remove(),1300)}}
+function go(s){tok++;step=s;view.innerHTML='';document.querySelectorAll('.tb').forEach((t,i)=>t.classList.toggle('on',i===s));[wordsInit,readInit,quizInit][s]()}
+document.querySelectorAll('.tb').forEach(t=>t.onclick=()=>go(+t.dataset.s));
+
+/* ============ 1) HIZLI KELİME + GÖZ TAKİBİ ============ */
+const POS=[[330,260],[960,420],[640,190],[310,470],[980,230],[640,500],[300,330],[960,330],[500,200],[800,500],[340,180],[930,480]];
+let wspeed=1;
+const SPD=[{n:'Yavaş',ms:2000},{n:'Orta',ms:1300},{n:'Hızlı',ms:800}];
+function wordsInit(){
+  const my=tok;
+  el('div','',`Gözünle noktayı bul, kelimeyi yüksek sesle oku`,'position:absolute;left:0;width:1280px;top:210px;text-align:center;font:800 40px/1.2 "Baloo 2";color:#ffffffcc');
+  el('div','',T.baslik,'position:absolute;left:0;width:1280px;top:110px;text-align:center;font:800 84px/1 "Baloo 2";text-shadow:0 6px 0 #0006');
+  SPD.forEach((s,i)=>{const c=el('button','chip'+(i===wspeed?' on':''),s.n,`left:${380+i*180}px;top:340px`);c.onclick=()=>{wspeed=i;view.querySelectorAll('.chip').forEach((x,j)=>x.classList.toggle('on',j===i))}});
+  const b=el('button','btn gr pulse','Başla','left:520px;top:450px;width:240px');b.onclick=()=>runWords(my);
+}
+async function runWords(my){
+  view.innerHTML='';const W=T.kelimeler,dots=el('div','','','','');dots.id='wdots';W.forEach(()=>dots.appendChild(document.createElement('i')));
+  const cue=el('div','','');cue.id='wcue';const wd=el('div','','');wd.id='wword';
+  const stop=el('button','btn gy','Dur','right:30px;bottom:24px;width:130px;padding:0');let halted=false;stop.onclick=()=>{halted=true;tok++;wordsEnd(true)};
+  await sleep(500);
+  for(let i=0;i<W.length;i++){
+    if(my!==tok)return;
+    const [px,py]=POS[i%POS.length];dots.children[i].className='on';
+    cue.style.left=px+'px';cue.style.top=py+'px';cue.style.display='block';cue.style.animation='pop .25s';
+    await sleep(380);if(my!==tok)return;
+    wd.textContent=W[i];wd.style.fontSize=Math.min(120,Math.floor(1000/Math.max(6,W[i].length)))+'px';wd.style.display='block';wd.style.left='0px';wd.style.top=py+'px';
+    const w=wd.offsetWidth;wd.style.left=Math.max(w/2+40,Math.min(1240-w/2,px))+'px';cue.style.display='none';
+    await sleep(SPD[wspeed].ms);if(my!==tok)return;
+    wd.style.display='none';dots.children[i].className='d';await sleep(160);
+  }
+  if(my===tok)wordsEnd(false);
+}
+function wordsEnd(){
+  view.innerHTML='';
+  burst(640,300,16);
+  el('div','big','Harika!','top:130px');
+  const a=el('button','btn bl','Bir daha','left:360px;top:330px;width:250px');a.onclick=()=>{wspeed=Math.min(2,wspeed+(wspeed<2?1:0));go(0)};
+  const b=el('button','btn gr pulse','Oku ›','left:660px;top:330px;width:250px');b.onclick=()=>go(1);
+  el('div','','Bir daha dersen biraz daha hızlı olur','position:absolute;left:0;width:1280px;top:450px;text-align:center;font:600 28px "Baloo 2";color:#ffffffaa');
+}
+
+/* ============ 2) OKUMA + HIZLI GÖZ TAKİBİ (kelime işaretçisi) ============ */
+let page=0,wpmI=1,pace=true,timer=null,ci=0,wEls=[];
+const WPM=[{n:'Yavaş',v:30},{n:'Orta',v:45},{n:'Hızlı',v:65}];
+function readInit(){page=0;drawPage()}
+function drawPage(){
+  clearInterval(timer);timer=null;view.innerHTML='';const my=tok;
+  const P=T.sayfalar[page];const card=el('div','','');card.id='card';wEls=[];
+  P.forEach(s=>{s.split(' ').forEach(w=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;card.appendChild(sp);card.appendChild(document.createTextNode(' '));wEls.push(sp)});});
+  wEls.forEach((sp,i)=>sp.onclick=()=>{ci=i;mark()});
+  ci=0;
+  const dots=el('div','','');dots.id='pdots';T.sayfalar.forEach((_,i)=>dots.appendChild(Object.assign(document.createElement('i'),{className:i===page?'on':''})));
+  const prev=el('button','btn gy','‹','left:40px;top:560px;width:100px;padding:0');prev.onclick=()=>{if(page>0){page--;drawPage()}};
+  const play=el('button','btn gr pulse','Başla','left:160px;top:560px;width:170px;padding:0');play.id='play';
+  WPM.forEach((s,i)=>{const c=el('button','chip'+(i===wpmI?' on':''),s.n,`left:${350+i*122}px;top:568px;width:114px;padding:0`);c.onclick=()=>{wpmI=i;view.querySelectorAll('.chip').forEach((x,j)=>{if(j<3)x.classList.toggle('on',j===i)});if(timer){startPace()}}});
+  const self=el('button','chip'+(pace?'':' on'),'Kendim okurum','left:722px;top:568px;width:210px;padding:0;font-size:24px');self.onclick=()=>{pace=!pace;self.classList.toggle('on',!pace);if(!pace){clearInterval(timer);timer=null;wEls.forEach(w=>w.className='w');play.textContent='Başla'}else{mark()}};
+  const next=el('button','btn '+(page===T.sayfalar.length-1?'gr pulse':'bl'),page===T.sayfalar.length-1?'Sorulara geç ›':'›',page===T.sayfalar.length-1?'right:40px;top:560px;width:290px':'right:40px;top:560px;width:100px;padding:0');next.onclick=()=>{if(page<T.sayfalar.length-1){page++;drawPage()}else go(2)};
+  play.onclick=()=>{if(!pace)return;if(timer){clearInterval(timer);timer=null;play.textContent='Başla'}else{if(ci>=wEls.length-1&&wEls[ci].classList.contains('cur')){ci=0}startPace()}};
+  if(pace)mark();else wEls.forEach(w=>w.className='w');
+}
+function mark(){
+  if(!pace)return;
+  const top=wEls[ci].offsetTop;
+  wEls.forEach((w,i)=>{w.className='w'+(i===ci?' cur':'')+(Math.abs(w.offsetTop-top)>12?' dim':(i<ci?' past':''))});
+}
+function startPace(){
+  clearInterval(timer);const ms=60000/WPM[wpmI].v;const pl=$('#play');if(pl){pl.textContent='Dur';pl.classList.remove('pulse')}
+  timer=setInterval(()=>{if(ci<wEls.length-1){ci++;mark()}else{clearInterval(timer);timer=null;if(pl)pl.textContent='Başla';burst(640,560,8)}},ms);
+}
+
+/* ============ 3) GÖRSEL + ANA FİKİR + OLAY SORULARI ============ */
+let qi=0,Q=[];
+function quizInit(){
+  Q=[{t:'sira'},{t:'o',q:T.anafikir,g:null},...T.sorular.map(q=>({t:'o',q,g:q.g}))];qi=0;drawQ();
+}
+function pips(){const p=el('div','','');p.id='qpips';Q.forEach((_,i)=>p.appendChild(Object.assign(document.createElement('i'),{className:i<qi?'d':(i===qi?'on':'')})))}
+function metneDon(k){
+  const c=$('#ovc');c.innerHTML='';T.sayfalar.forEach((P,pi)=>P.forEach((s,si)=>{const sp=document.createElement('span');sp.textContent=s+' ';if(k&&pi===k[0]&&si===k[1])sp.className='ev';c.appendChild(sp)}));$('#ov').style.display='block';
+}
+$('#ovx').onclick=()=>$('#ov').style.display='none';$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').style.display='none'};
+function drawQ(){
+  view.innerHTML='';const my=tok;pips();
+  if(qi>=Q.length)return endScreen();
+  const q=Q[qi];
+  if(q.t==='sira'){
+    el('div','',`Resimleri olayların sırasına göre seç`,'position:absolute;left:0;width:1280px;top:44px;text-align:center;font:800 44px/1 "Baloo 2";text-shadow:0 4px 0 #0006');
+    const ord=[0,1,2].sort(()=>Math.random()-.5);let pick=[];
+    ord.forEach((si,pos)=>{const d=el('div','sq','', `left:${60+pos*405}px;top:150px`);d.innerHTML=SAHNE[T.sahne[si]];d.dataset.si=si;
+      el('div','',T.siraYazi[si],`position:absolute;left:${60+pos*405}px;top:430px;width:360px;text-align:center;font:800 30px/1.15 "Baloo 2";text-shadow:0 3px 0 #0006`);
+      d.onclick=async()=>{if(pick.includes(si)||my!==tok)return;
+        if(si===pick.length){pick.push(si);el('div','nm',pick.length,'',d);
+          if(pick.length===3){burst(640,300,18);await sleep(1400);if(my!==tok)return;qi++;drawQ()}}
+        else{view.querySelectorAll('.sq').forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');x.querySelectorAll('.nm').forEach(n=>n.remove())});pick=[]}}});
+    return;
+  }
+  const g=q.g==null?mi:null;
+  const im=el('div','','');im.id='qimg';im.innerHTML=SAHNE[T.sahne[q.g==null?1:q.g]];
+  if(q.g==null){im.innerHTML=SAHNE[T.sahne[2]]}
+  el('div','',q.q.s,'').id='qtxt';
+  const order=[0,1,2].sort(()=>Math.random()-.5);
+  const mb=el('button','btn gy','Metne dön','left:60px;top:500px;width:300px;padding:0;font-size:32px');mb.onclick=()=>metneDon(q.q.k);
+  let locked=false;
+  order.forEach((oi,pos)=>{const b=el('button','opt o'+pos,T.anafikir===q.q?q.q.o[oi]:q.q.o[oi],`top:${190+pos*118}px`);
+    b.onclick=async()=>{if(locked||my!==tok)return;
+      if(oi===q.q.d){locked=true;b.classList.add('ok');burst(900,300,14);await sleep(1500);if(my!==tok)return;qi++;drawQ()}
+      else{b.classList.add('no');mb.classList.add('pulse')}}});
+}
+function endScreen(){
+  view.innerHTML='';localStorage.setItem('okumaBitti_'+T.id,'1');burst(640,260,30);burst(300,300,14);burst(980,300,14);
+  el('div','big','Aferin!','top:60px;font-size:120px');
+  el('div','','Metni okudun ve soruları cevapladın','position:absolute;left:0;width:1280px;top:210px;text-align:center;font:800 40px "Baloo 2";color:#ffffffcc');
+  const a=el('button','btn bl','Tekrar oku','left:150px;top:380px;width:320px');a.onclick=()=>{go(1)};
+  const b=el('button','btn pr','Kelime turu','left:480px;top:380px;width:320px');b.onclick=()=>go(0);
+  const c=el('button','btn gr pulse','Başka metin','left:810px;top:380px;width:320px');c.onclick=()=>{location.href='./'};
+  const imgs=el('div','','','position:absolute;left:230px;top:500px;width:820px;height:120px;display:flex;gap:20px;justify-content:center');
+  T.sahne.forEach(s=>{const d=document.createElement('div');d.style.cssText='width:160px;height:120px;border-radius:18px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 18px #0006';d.innerHTML=SAHNE[s];imgs.appendChild(d)});
+}
+go(0);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(step===1&&pace)mark()});
+</script>
+</body>
+</html>

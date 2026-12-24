@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Okuma Atölyesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;padding:clamp(1.25rem,1rem + 2vw,2.5rem);font-family:"Fredoka",system-ui,sans-serif;color:#132238;background:radial-gradient(circle at 12% 10%,rgba(16,185,129,.16),transparent 40%),radial-gradient(circle at 88% 14%,rgba(249,115,22,.16),transparent 38%),radial-gradient(circle at 50% 95%,rgba(59,130,246,.14),transparent 45%),linear-gradient(160deg,#f5faff,#f3fbf7 52%,#fff8f2)}
+main{width:min(62rem,100%);margin:0 auto}
+.back{display:inline-block;margin-bottom:1rem;color:#475569;text-decoration:none;font-weight:600}
+h1{text-align:center;font-size:clamp(1.7rem,1.2rem + 2.4vw,2.6rem);margin:0 0 .4rem}
+p.s{text-align:center;color:#475569;margin:0 0 1.8rem;font-size:1.05rem}
+.g{display:grid;grid-template-columns:1fr;gap:1.3rem}
+@media(min-width:34rem){.g{grid-template-columns:1fr 1fr}}@media(min-width:56rem){.g{grid-template-columns:1fr 1fr 1fr}}
+a.c{position:relative;display:grid;background:#fff;border:2px solid rgba(19,34,56,.08);border-radius:1.6rem;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 12px 28px -12px rgba(19,34,56,.18);transition:transform .18s,border-color .18s}
+a.c:hover,a.c:focus-visible{transform:translateY(-6px);border-color:var(--a);outline:none}
+.im{aspect-ratio:4/3;overflow:hidden}.im svg{width:100%;height:100%;display:block}
+.tx{padding:1rem 1.2rem 1.2rem}
+h2{margin:0 0 .25rem;font-size:1.35rem}
+.m{display:flex;gap:.5rem;color:#475569;font-size:.95rem}
+.tag{background:var(--a);color:#fff;border-radius:999px;padding:.05rem .7rem;font-size:.85rem}
+.ok{position:absolute;right:.7rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:#22c55e;color:#fff;display:none;place-items:center;font-size:1.4rem;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+a.c.done .ok{display:grid}
+</style></head><body><main>
+<a class="back" href="../">‹ Ana menü</a>
+<h1>Okuma Atölyesi</h1>
+<p class="s">Önce kelimeleri yakala, sonra metni oku, en sonda resimlere ve sorulara bak</p>
+<div class="g" id="g"></div></main>
+<script src="okuma-veri.js"></script>
+<script>
+const g=document.getElementById('g');
+TEXTS.forEach(t=>{const a=document.createElement('a');a.className='c'+(localStorage.getItem('okumaBitti_'+t.id)?' done':'');a.href='okuma.html?m='+t.id;a.style.setProperty('--a',t.renk[0]);
+a.innerHTML=`<div class="im">${SAHNE[t.sahne[2]]}</div><div class="ok">✓</div><div class="tx"><h2>${t.baslik}</h2><div class="m"><span class="tag">${t.tur}</span><span>${t.kelimeSayisi} kelime</span></div></div>`;g.appendChild(a)});
+</script></body></html>
