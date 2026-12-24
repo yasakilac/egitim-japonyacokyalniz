@@ -15,10 +15,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
 .zone{position:absolute;top:100px;height:450px;border-radius:40px;background:linear-gradient(170deg,#ffffff24,#ffffff0a);border:3px solid #ffffff44;box-shadow:inset 0 0 40px #ffffff12,0 16px 40px #0006;transition:box-shadow .3s,border-color .3s}
 .zone.hot{border-color:#fde047;box-shadow:inset 0 0 50px #fde04755,0 0 56px #fde047aa,0 16px 40px #0006}
 #zp{left:30px;width:400px}#zt{left:450px;width:400px}#zn{left:872px;width:380px;background:linear-gradient(170deg,#00000030,#00000012)}
-.m{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,var(--c1) 10% 44%,var(--c2) 100%);box-shadow:0 4px 7px #0006,inset -4px -5px 8px #0000003a;transition:left .5s cubic-bezier(.5,-.2,.3,1.2),top .5s cubic-bezier(.5,-.2,.3,1.2),transform .35s,opacity .35s}
+.m{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,var(--c1) 10% 44%,var(--c2) 100%);box-shadow:0 4px 7px #0006,inset -4px -5px 8px #0000003a;transition:left var(--tt,.5s) cubic-bezier(.5,-.2,.3,1.2),top var(--tt,.5s) cubic-bezier(.5,-.2,.3,1.2),transform .35s,opacity .35s}
 .m.mini{position:relative;display:inline-block;width:20px;height:20px;margin:2px;box-shadow:0 2px 4px #0006,inset -2px -3px 5px #0000003a;vertical-align:middle}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
-.bk{position:absolute;left:0;top:0;width:130px;height:130px;cursor:grab;touch-action:none;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .3s,filter .3s;z-index:5}
+.bk{position:absolute;left:0;top:0;width:130px;height:130px;cursor:grab;touch-action:none;transition:transform var(--tt2,.4s) cubic-bezier(.3,1.3,.5,1),opacity .3s,filter .3s;z-index:5}
 .bk.drag{transition:none;cursor:grabbing;z-index:30;filter:drop-shadow(0 18px 14px #0008)}
 .bk.dim{opacity:.28;pointer-events:none;filter:grayscale(.7)}
 .bk.sel svg{filter:drop-shadow(0 0 14px #fde047)}
@@ -65,6 +65,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
 .m.rem{box-shadow:0 0 0 4px #fde047,0 0 22px #fde047,0 4px 7px #0006;animation:remp .8s ease-in-out infinite alternate}
 @keyframes remp{from{transform:scale(1)}to{transform:scale(1.18)}}
 .rm{color:#fda4af}
+#ctl{display:none}
+#ctl .btn{height:64px;font-size:32px;padding:0}
+#ctl .chip{position:absolute;height:52px;font-size:24px;padding:0;width:176px}
 #fx{position:absolute;inset:0;pointer-events:none}
 .st{position:absolute;font-size:44px;animation:fly 1.2s ease-out forwards}
 @keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(240deg);opacity:0}}
@@ -92,6 +95,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
   <div id="mh"></div><div id="ml"></div><div id="mf"></div>
   <div id="q"><div class="t">Kaç kova?</div><div class="r" id="qr"></div></div>
   <div id="bks"></div>
+  <div id="ctl">
+    <button class="chip on" id="sp1" style="left:886px;top:552px">Yavaş</button><button class="chip" id="sp2" style="left:1072px;top:552px">Çok yavaş</button>
+    <button class="btn yl" id="pz" style="left:886px;top:616px;width:150px">Dur</button><button class="btn bl" id="stp" style="left:1046px;top:616px;width:140px">Adım ›</button>
+  </div>
   <button class="btn" id="again">↻</button>
   <button class="btn" id="solve">Çözümü gör</button>
   <div id="fx"></div>
@@ -103,7 +110,15 @@ function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.tra
 addEventListener('resize',fit);fit();
 for(let i=0;i<24;i++){const d=document.createElement('div');d.className='sp';const z=3+Math.random()*7;d.style.cssText=`left:${Math.random()*1280}px;top:${Math.random()*720}px;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s`;stage.insertBefore(d,stage.firstChild)}
 let xp=+(localStorage.getItem('kovaXp')||0);function addXp(n){xp+=n;localStorage.setItem('kovaXp',xp);$('#xp').textContent='★ '+xp}addXp(0);
-let TOTAL=60;const POOL=[13,17,19,23,29,31,37,41,43,47,49,53,59];const SIZES=[2,3,4,5], COL={2:'#38bdf8',3:'#f472b6',4:'#a3e635',5:'#fb923c'};
+let TOTAL=60;
+const RNG={1:[6,8,9,10,12,14,15,16,18,20],2:[7,9,10,11,13,14,15,16,17,18,19,20],3:[13,14,15,16,17,19,20,22,23,25,26,27,28,29,30]};
+function pickTotal(){const L=RNG[page];let t;do{t=L[Math.floor(Math.random()*L.length)]}while(t===TOTAL&&L.length>1);return t}
+let paused=false,autoRun=false,stepOnce=false,stepTarget=null,spdF=1.6;
+const psleep=async ms=>{await sleep(ms*(autoRun?spdF:1));while(paused)await sleep(80)};
+function applySp(){if(autoRun){stage.style.setProperty('--tt',(.5*spdF)+'s');stage.style.setProperty('--tt2',(.4*spdF)+'s')}else{stage.style.removeProperty('--tt');stage.style.removeProperty('--tt2')}}
+function setSpeed(f){spdF=f;applySp();$('#sp1').classList.toggle('on',f<2);$('#sp2').classList.toggle('on',f>=2)}
+function ctlShow(on){$('#ctl').style.display=on?'block':'none';$('#solve').style.display=on?'none':$('#solve').style.display;const a=$('#again');a.style.left=on?'1196px':'900px';a.style.top='626px';a.style.width=on?'56px':'110px';a.style.padding='0';a.style.fontSize=on?'30px':'50px';}
+const SIZES=[2,3,4,5], COL={2:'#38bdf8',3:'#f472b6',4:'#a3e635',5:'#fb923c'};
 const PAL=[['#fca5a5','#dc2626'],['#93c5fd','#1d4ed8'],['#fde047','#ca8a04'],['#86efac','#15803d'],['#d8b4fe','#7e22ce'],['#fdba74','#c2410c']];
 const ZP={x:30,y:100,w:400,h:450},ZT={x:450,y:100,w:400,h:450};
 let page=0,pile=[],bucket=[],lock=null,poured=0,busy=false,finished=false,sel=null,tok=0;
@@ -150,22 +165,22 @@ async function fill(b,auto){
   busy=true;if(lock===null)setLock(b.n);
   const take=pile.splice(pile.length-b.n,b.n),bx=b.x+65,by=b.y+20;
   take.forEach(m=>{m.style.left=bx-20+'px';m.style.top=by-20+'px';m.style.transform='scale(.45)'});
-  await sleep(420);take.forEach(m=>m.remove());b.full=true;paintFull(b);busy=false;
+  await psleep(420);take.forEach(m=>m.remove());b.full=true;paintFull(b);busy=false;
 }
 async function pour(b){
-  busy=true;b.rot=62;setT(b);await sleep(380);
+  busy=true;b.rot=62;setT(b);await psleep(380);
   const k=++poured,n=b.n,before=TOTAL-n*(k-1),after=TOTAL-n*k;
   b.full=false;paintFull(b);
   if(page===0){
-    const i0=(k-1)*n;for(let i=0;i<n;i++){const s=slot(ZT,i0+i),m=mk('',b.x+60,b.y+40,i0+i);m.style.transform='scale(.6)';await sleep(10);m.style.left=s.x+'px';m.style.top=s.y+'px';m.style.transform='scale(1)';await sleep(70)}
+    const i0=(k-1)*n;for(let i=0;i<n;i++){const s=slot(ZT,i0+i),m=mk('',b.x+60,b.y+40,i0+i);m.style.transform='scale(.6)';await psleep(10);m.style.left=s.x+'px';m.style.top=s.y+'px';m.style.transform='scale(1)';await psleep(70)}
     const t=document.createElement('div');t.innerHTML=pailSVG(b.n,58,false);t.firstChild.style.animation='pop .35s cubic-bezier(.3,1.6,.5,1)';$('#tally').appendChild(t.firstChild);
   }else{
     const ch=document.createElement('div');ch.className='chip';for(let i=0;i<n;i++){const m=document.createElement('span');m.className='m mini';m.style.cssText=mcol(k);ch.appendChild(m)}$('#groups').appendChild(ch);
     if(page<3){const ln=document.createElement('div');ln.innerHTML=`<span class="a">${before}</span> − <span class="b">${n}</span> = <span class="a">${after}</span>`;const L=$('#ml');L.appendChild(ln);while(L.children.length>4)L.removeChild(L.firstChild)}
     updCl();
-    await sleep(250);
+    await psleep(250);
   }
-  await sleep(150);busy=false;
+  await psleep(150);busy=false;
   if(pile.length<b.n&&!bucket.some(x=>x.full))endRound(b.n);
 }
 async function endRound(n){
@@ -183,7 +198,7 @@ async function endRound(n){
   }
 }
 function reset(keep){
-  tok++;if(page>=2){if(!keep){let t;do{t=POOL[Math.floor(Math.random()*POOL.length)]}while(t===TOTAL);TOTAL=t}}else TOTAL=60;
+  tok++;autoRun=false;paused=false;stepOnce=false;stepTarget=null;ctlShow(false);applySp();if(page>=1){if(!keep)TOTAL=pickTotal()}else TOTAL=60;
   $('#mf').classList.remove('sm');board.innerHTML='';pile=[];poured=0;lock=null;finished=false;busy=false;
   $('#tally').innerHTML='';$('#q').style.display='none';$('#mf').style.display='none';$('#ml').innerHTML='';$('#groups').innerHTML='';
   makeBuckets();
@@ -191,6 +206,7 @@ function reset(keep){
   $('#mh').textContent=`${TOTAL} ÷ ?`;
   if(sel&&page>=1){bucket.forEach(x=>x.el.classList.toggle('sel',x.n===sel))}
   $('#solve').style.display=(page>=1&&sel)?'block':'none';
+  if(page===1)bucket.forEach(x=>x.el.classList.toggle('dim',TOTAL%x.n!==0));
   updCl();
 }
 function setPage(p){
@@ -199,15 +215,27 @@ function setPage(p){
   $('#zt').style.opacity=m?.6:1;reset();
 }
 async function solveAuto(){
-  const keep=sel;reset(true);const my=++tok;const n=keep||5;sel=n;await sleep(300);
+  const keep=sel;reset(true);const my=++tok;
+  const first=bucket.find(x=>!x.el.classList.contains('dim'));
+  const n=keep||(first&&first.n)||5;sel=n;
+  autoRun=true;paused=false;stepOnce=false;applySp();ctlShow(true);$('#pz').textContent='Dur';
+  await sleep(300);
   const b=bucket.find(x=>x.n===n);setLock(n);
+  const hold=async()=>{while(paused&&my===tok)await sleep(80)};
   while(pile.length>=n&&my===tok){
-    b.x=ZP.x+120;b.y=ZP.y+120;b.el.classList.add('drag');setT(b);await sleep(450);if(my!==tok)return;
+    b.x=ZP.x+120;b.y=ZP.y+120;b.el.classList.add('drag');setT(b);await psleep(450);if(my!==tok)return;
     await fill(b);if(my!==tok)return;
-    b.x=ZT.x+90;b.y=ZT.y+40;setT(b);await sleep(550);if(my!==tok)return;
-    await pour(b);if(my!==tok)return;goHome(b);await sleep(320);
+    b.x=ZT.x+90;b.y=ZT.y+40;setT(b);await psleep(550);if(my!==tok)return;
+    await pour(b);if(my!==tok)return;goHome(b);
+    if(stepTarget!=null&&poured>=stepTarget){stepTarget=null;paused=true;$('#pz').textContent='Devam'}
+    await psleep(1500);if(my!==tok)return;
+    await hold();if(my!==tok)return;
   }
+  if(my===tok){autoRun=false;paused=false;ctlShow(false);applySp()}
 }
+$('#pz').onclick=()=>{paused=!paused;stepTarget=null;$('#pz').textContent=paused?'Devam':'Dur'};
+$('#stp').onclick=()=>{if(!autoRun)return;stepTarget=poured+1;paused=false;$('#pz').textContent='Dur'};
+$('#sp1').onclick=()=>setSpeed(1.6);$('#sp2').onclick=()=>setSpeed(2.6);setSpeed(1.6);
 $('#again').onclick=()=>{sel=null;reset()};
 $('#solve').onclick=()=>solveAuto();
 document.querySelectorAll('.dt').forEach(d=>d.onclick=()=>setPage(+d.dataset.p));
