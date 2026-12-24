@@ -35,8 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
 #xp{position:absolute;right:26px;top:16px;font:800 34px/46px 'Baloo 2',system-ui;color:#fde047;text-shadow:0 0 14px #f59e0b}
 .btn{position:absolute;border:0;cursor:pointer;color:#fff;font:800 38px 'Baloo 2',system-ui,sans-serif;border-radius:999px;padding:0 34px;height:78px;box-shadow:0 7px 0 var(--d),0 14px 24px #0006;background:var(--b);transition:transform .15s}
 .btn:active{transform:translateY(5px)}
-#again{--b:#06b6d4;--d:#0e7490;left:900px;top:626px;width:110px;padding:0;font-size:50px}
-#solve{--b:#a855f7;--d:#6b21a8;left:1030px;top:626px;width:220px;padding:0;display:none}
+#again{--b:#06b6d4;--d:#0e7490;left:880px;top:626px;width:70px;padding:0;font-size:40px}
+#solve{--b:#a855f7;--d:#6b21a8;left:1100px;top:626px;width:152px;padding:0;font-size:26px;display:none}
 .tally{position:absolute;left:890px;top:112px;width:350px;display:flex;flex-wrap:wrap;gap:6px}
 .tally svg{width:58px;height:58px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 #q{position:absolute;left:880px;top:392px;width:370px;text-align:center;display:none}
@@ -65,6 +65,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
 .m.rem{box-shadow:0 0 0 4px #fde047,0 0 22px #fde047,0 4px 7px #0006;animation:remp .8s ease-in-out infinite alternate}
 @keyframes remp{from{transform:scale(1)}to{transform:scale(1.18)}}
 .rm{color:#fda4af}
+#numb{display:none;left:960px;top:626px;width:130px;padding:0;font-size:28px;--b:#14b8a6;--d:#0f766e}
+#nm{position:absolute;inset:0;background:#000b;display:none;z-index:70}
+#nmc{position:absolute;left:340px;top:24px;width:600px;height:672px;border-radius:34px;background:linear-gradient(170deg,#1c3b57,#0e2236);border:3px solid #ffffff44;box-shadow:0 20px 50px #000a;text-align:center}
+#nmv{margin:22px auto 4px;width:300px;height:118px;border-radius:26px;background:#ffffff14;border:4px solid #fde047;font:800 90px/108px 'Baloo 2',system-ui}
+#nmm{height:40px;font:600 26px/40px 'Baloo 2';color:#fda4af}
+#nmk{display:grid;grid-template-columns:repeat(3,120px);gap:12px;justify-content:center;margin-top:6px}
+.pk{height:80px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:800 52px 'Baloo 2',system-ui;background:var(--b);box-shadow:0 7px 0 var(--d),0 12px 18px #0007;transition:transform .12s,filter .2s}
+.pk:hover{filter:brightness(1.15)}.pk:active{transform:translateY(5px);box-shadow:0 2px 0 var(--d)}
+.pk:nth-child(4n+1){--b:#3b82f6;--d:#1e40af}.pk:nth-child(4n+2){--b:#ef4444;--d:#991b1b}.pk:nth-child(4n+3){--b:#eab308;--d:#a16207}.pk:nth-child(4n){--b:#22c55e;--d:#15803d}
+.pk.gx{--b:#64748b;--d:#334155;font-size:34px}.pk.okb{--b:#16a34a;--d:#14532d;font-size:38px}
 #ctl{display:none}
 #pz{--b:#eab308;--d:#a16207;color:#3a2a00}#stp{--b:#3b82f6;--d:#1e40af}
 #ctl .btn{height:64px;font-size:32px;padding:0}
@@ -101,6 +111,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'B
     <button class="btn yl" id="pz" style="left:886px;top:616px;width:150px">Dur</button><button class="btn bl" id="stp" style="left:1046px;top:616px;width:140px">Adım ›</button>
   </div>
   <button class="btn" id="again">↻</button>
+  <button class="btn" id="numb">Sayı yaz</button>
+  <div id="nm"><div id="nmc"><div id="nmv"></div><div id="nmm"></div><div id="nmk"></div></div></div>
   <button class="btn" id="solve">Çözümü gör</button>
   <div id="fx"></div>
 </div>
@@ -118,7 +130,7 @@ let paused=false,autoRun=false,stepOnce=false,stepTarget=null,spdF=1.6;
 const psleep=async ms=>{await sleep(ms*(autoRun?spdF:1));while(paused)await sleep(80)};
 function applySp(){if(autoRun){stage.style.setProperty('--tt',(.5*spdF)+'s');stage.style.setProperty('--tt2',(.4*spdF)+'s')}else{stage.style.removeProperty('--tt');stage.style.removeProperty('--tt2')}}
 function setSpeed(f){spdF=f;applySp();$('#sp1').classList.toggle('on',f<2);$('#sp2').classList.toggle('on',f>=2)}
-function ctlShow(on){$('#ctl').style.display=on?'block':'none';$('#solve').style.display=on?'none':$('#solve').style.display;const a=$('#again');a.style.left=on?'1196px':'900px';a.style.top='626px';a.style.width=on?'56px':'110px';a.style.padding='0';a.style.fontSize=on?'30px':'50px';}
+function ctlShow(on){$('#ctl').style.display=on?'block':'none';$('#solve').style.display=on?'none':$('#solve').style.display;const a=$('#again');a.style.left=on?'1196px':'880px';a.style.top='626px';a.style.width=on?'56px':'70px';a.style.padding='0';a.style.fontSize=on?'30px':'40px';$('#numb').style.display=(on||page<1)?'none':'block';}
 const SIZES=[2,3,4,5], COL={2:'#38bdf8',3:'#f472b6',4:'#a3e635',5:'#fb923c'};
 const PAL=[['#fca5a5','#dc2626'],['#93c5fd','#1d4ed8'],['#fde047','#ca8a04'],['#86efac','#15803d'],['#d8b4fe','#7e22ce'],['#fdba74','#c2410c']];
 const ZP={x:30,y:100,w:400,h:450},ZT={x:450,y:100,w:400,h:450};
@@ -213,7 +225,7 @@ function reset(keep){
 function setPage(p){
   page=p;sel=null;document.querySelectorAll('.dt').forEach((d,i)=>d.classList.toggle('on',i===p));
   const m=p>=1;$('#groups').style.display=m?'flex':'none';$('#mh').style.display=(p>=1&&p<3)?'block':'none';$('#ml').style.display=(p>=1&&p<3)?'block':'none';$('#cl').style.display=p===3?'block':'none';
-  $('#zt').style.opacity=m?.6:1;reset();
+  $('#zt').style.opacity=m?.6:1;$('#numb').style.display=m?'block':'none';reset();
 }
 async function solveAuto(){
   const keep=sel;reset(true);const my=++tok;
@@ -238,6 +250,24 @@ $('#pz').onclick=()=>{paused=!paused;stepTarget=null;$('#pz').textContent=paused
 $('#stp').onclick=()=>{if(!autoRun)return;stepTarget=poured+1;paused=false;$('#pz').textContent='Dur'};
 $('#sp1').onclick=()=>setSpeed(1.6);$('#sp2').onclick=()=>setSpeed(2.6);setSpeed(1.6);
 $('#again').onclick=()=>{sel=null;reset()};
+let nmCur='';
+function nmDraw(){$('#nmv').textContent=nmCur===''?'?':nmCur}
+function askNum(){
+  nmCur='';nmDraw();$('#nmm').textContent='';const k=$('#nmk');k.innerHTML='';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','Tamam'].forEach(t=>{const b=document.createElement('button');b.className='pk'+(t==='⌫'?' gx':(t==='Tamam'?' okb':''));b.textContent=t;
+    b.onclick=()=>{
+      if(t==='⌫'){nmCur=nmCur.slice(0,-1)}
+      else if(t==='Tamam'){const v=+nmCur;
+        if(!nmCur||v<2||v>60){$('#nmm').textContent='2 ile 60 arasında yaz';return}
+        if(page===1&&!SIZES.some(z=>v%z===0)){$('#nmm').textContent='2, 3, 4 ya da 5\'in katı yaz';return}
+        TOTAL=v;sel=null;$('#nm').style.display='none';reset(true);return}
+      else{if(nmCur.length>=2)return;nmCur=String(+(nmCur+t))}
+      $('#nmm').textContent='';nmDraw()};
+    k.appendChild(b)});
+  const c=document.createElement('button');c.className='pk gx';c.style.cssText='grid-column:1/-1;height:64px;font-size:30px';c.textContent='Vazgeç';c.onclick=()=>$('#nm').style.display='none';k.appendChild(c);
+  $('#nm').style.display='block';
+}
+$('#numb').onclick=askNum;
 $('#solve').onclick=()=>solveAuto();
 document.querySelectorAll('.dt').forEach(d=>d.onclick=()=>setPage(+d.dataset.p));
 setPage(0);
