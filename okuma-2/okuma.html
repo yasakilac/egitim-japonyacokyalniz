@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#142033;font-family:'B
 .pulse{animation:pul .8s ease-in-out infinite alternate}
 @keyframes pul{from{transform:scale(1)}to{transform:scale(1.09)}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes blink{0%{opacity:0}35%{opacity:1}55%{opacity:.25}100%{opacity:1}}
 @keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
 .chip{position:absolute;height:60px;border-radius:30px;padding:0 24px;border:0;background:#ffffff26;color:#fff;font:800 26px 'Baloo 2',system-ui;cursor:pointer;transition:all .2s}
 .chip.on{background:#fff;color:#1d2d5a;box-shadow:0 0 22px #fff8}
@@ -92,16 +93,16 @@ document.querySelectorAll('.tb').forEach(t=>t.onclick=()=>go(+t.dataset.s));
 /* ============ 1) HIZLI KELİME + GÖZ TAKİBİ ============ */
 const POS=[[330,260],[960,420],[640,190],[310,470],[980,230],[640,500],[300,330],[960,330],[500,200],[800,500],[340,180],[930,480]];
 let wspeed=1;
-const SPD=[{n:'Yavaş',ms:2000},{n:'Orta',ms:1300},{n:'Hızlı',ms:800}];
+const SPD=[{n:'Yavaş',ms:2000},{n:'Orta',ms:1300},{n:'Hızlı',ms:800},{n:'Maks',ms:1000,pair:true}];
 function wordsInit(){
   const my=tok;
   el('div','',`Gözünle noktayı bul, kelimeyi yüksek sesle oku`,'position:absolute;left:0;width:1280px;top:210px;text-align:center;font:800 40px/1.2 "Baloo 2";color:#ffffffcc');
   el('div','',T.baslik,'position:absolute;left:0;width:1280px;top:110px;text-align:center;font:800 84px/1 "Baloo 2";text-shadow:0 6px 0 #0006');
-  SPD.forEach((s,i)=>{const c=el('button','chip'+(i===wspeed?' on':''),s.n,`left:${380+i*180}px;top:340px`);c.onclick=()=>{wspeed=i;view.querySelectorAll('.chip').forEach((x,j)=>x.classList.toggle('on',j===i))}});
+  SPD.forEach((s,i)=>{const c=el('button','chip'+(i===wspeed?' on':''),s.n,`left:${310+i*165}px;top:340px;width:150px;padding:0`);c.onclick=()=>{wspeed=i;view.querySelectorAll('.chip').forEach((x,j)=>x.classList.toggle('on',j===i))}});
   const b=el('button','btn gr pulse','Başla','left:520px;top:450px;width:240px');b.onclick=()=>runWords(my);
 }
 async function runWords(my){
-  view.innerHTML='';const W=T.kelimeler,dots=el('div','','','','');dots.id='wdots';W.forEach(()=>dots.appendChild(document.createElement('i')));
+  view.innerHTML='';const pair=!!SPD[wspeed].pair;const W=[];for(let q=0;q<T.kelimeler.length;q+=pair?2:1)W.push(pair?T.kelimeler.slice(q,q+2):[T.kelimeler[q]]);const dots=el('div','','','','');dots.id='wdots';W.forEach(()=>dots.appendChild(document.createElement('i')));
   const cue=el('div','','');cue.id='wcue';const wd=el('div','','');wd.id='wword';
   const stop=el('button','btn gy','Dur','right:30px;bottom:24px;width:130px;padding:0');let halted=false;stop.onclick=()=>{halted=true;tok++;wordsEnd(true)};
   await sleep(500);
@@ -110,7 +111,7 @@ async function runWords(my){
     const [px,py]=POS[i%POS.length];dots.children[i].className='on';
     cue.style.left=px+'px';cue.style.top=py+'px';cue.style.display='block';cue.style.animation='pop .25s';
     await sleep(380);if(my!==tok)return;
-    wd.textContent=W[i];wd.style.fontSize=Math.min(120,Math.floor(1000/Math.max(6,W[i].length)))+'px';wd.style.display='block';wd.style.left='0px';wd.style.top=py+'px';
+    const txt=W[i].join('\u2003\u2003');wd.textContent=txt;wd.style.fontSize=Math.min(120,Math.floor(1000/Math.max(6,txt.length)))+'px';wd.style.animation='none';void wd.offsetWidth;wd.style.animation='blink .22s ease-out';wd.style.display='block';wd.style.left='0px';wd.style.top=py+'px';
     const w=wd.offsetWidth;wd.style.left=Math.max(w/2+40,Math.min(1240-w/2,px))+'px';cue.style.display='none';
     await sleep(SPD[wspeed].ms);if(my!==tok)return;
     wd.style.display='none';dots.children[i].className='d';await sleep(160);
@@ -121,14 +122,14 @@ function wordsEnd(){
   view.innerHTML='';
   burst(640,300,16);
   el('div','big','Harika!','top:130px');
-  const a=el('button','btn bl','Bir daha','left:360px;top:330px;width:250px');a.onclick=()=>{wspeed=Math.min(2,wspeed+(wspeed<2?1:0));go(0)};
+  const a=el('button','btn bl','Bir daha','left:360px;top:330px;width:250px');a.onclick=()=>{wspeed=Math.min(SPD.length-1,wspeed+1);go(0)};
   const b=el('button','btn gr pulse','Oku ›','left:660px;top:330px;width:250px');b.onclick=()=>go(1);
   el('div','','Bir daha dersen biraz daha hızlı olur','position:absolute;left:0;width:1280px;top:450px;text-align:center;font:600 28px "Baloo 2";color:#ffffffaa');
 }
 
 /* ============ 2) OKUMA + HIZLI GÖZ TAKİBİ (kelime işaretçisi) ============ */
 let page=0,wpmI=1,pace=true,timer=null,ci=0,wEls=[];
-const WPM=[{n:'Yavaş',v:30},{n:'Orta',v:45},{n:'Hızlı',v:65}];
+const WPM=[{n:'Yavaş',v:30},{n:'Orta',v:45},{n:'Hızlı',v:65},{n:'Maks',v:100,pair:true}];
 function readInit(){page=0;drawPage()}
 function drawPage(){
   clearInterval(timer);timer=null;view.innerHTML='';const my=tok;
@@ -139,20 +140,21 @@ function drawPage(){
   const dots=el('div','','');dots.id='pdots';T.sayfalar.forEach((_,i)=>dots.appendChild(Object.assign(document.createElement('i'),{className:i===page?'on':''})));
   const prev=el('button','btn gy','‹','left:40px;top:560px;width:100px;padding:0');prev.onclick=()=>{if(page>0){page--;drawPage()}};
   const play=el('button','btn gr pulse','Başla','left:160px;top:560px;width:170px;padding:0');play.id='play';
-  WPM.forEach((s,i)=>{const c=el('button','chip'+(i===wpmI?' on':''),s.n,`left:${350+i*122}px;top:568px;width:114px;padding:0`);c.onclick=()=>{wpmI=i;view.querySelectorAll('.chip').forEach((x,j)=>{if(j<3)x.classList.toggle('on',j===i)});if(timer){startPace()}}});
-  const self=el('button','chip'+(pace?'':' on'),'Kendim okurum','left:722px;top:568px;width:210px;padding:0;font-size:24px');self.onclick=()=>{pace=!pace;self.classList.toggle('on',!pace);if(!pace){clearInterval(timer);timer=null;wEls.forEach(w=>w.className='w');play.textContent='Başla'}else{mark()}};
-  const next=el('button','btn '+(page===T.sayfalar.length-1?'gr pulse':'bl'),page===T.sayfalar.length-1?'Sorulara geç ›':'›',page===T.sayfalar.length-1?'right:40px;top:560px;width:290px':'right:40px;top:560px;width:100px;padding:0');next.onclick=()=>{if(page<T.sayfalar.length-1){page++;drawPage()}else go(2)};
-  play.onclick=()=>{if(!pace)return;if(timer){clearInterval(timer);timer=null;play.textContent='Başla'}else{if(ci>=wEls.length-1&&wEls[ci].classList.contains('cur')){ci=0}startPace()}};
+  WPM.forEach((s,i)=>{const c=el('button','chip'+(i===wpmI?' on':''),s.n,`left:${346+i*108}px;top:568px;width:100px;padding:0;font-size:22px`);c.onclick=()=>{wpmI=i;view.querySelectorAll('.chip').forEach((x,j)=>{if(j<4)x.classList.toggle('on',j===i)});if(timer){startPace()}}});
+  const self=el('button','chip'+(pace?'':' on'),'Kendim okurum','left:776px;top:568px;width:190px;padding:0;font-size:22px');self.onclick=()=>{pace=!pace;self.classList.toggle('on',!pace);if(!pace){clearInterval(timer);timer=null;wEls.forEach(w=>w.className='w');play.textContent='Başla'}else{mark()}};
+  const next=el('button','btn '+(page===T.sayfalar.length-1?'gr pulse':'bl'),page===T.sayfalar.length-1?'Sorulara geç ›':'›',page===T.sayfalar.length-1?'right:40px;top:560px;width:250px':'right:40px;top:560px;width:100px;padding:0');next.onclick=()=>{if(page<T.sayfalar.length-1){page++;drawPage()}else go(2)};
+  play.onclick=()=>{if(!pace)return;if(timer){clearInterval(timer);timer=null;play.textContent='Başla'}else{if(ci+(WPM[wpmI].pair?2:1)>=wEls.length&&wEls[ci].classList.contains('cur')){ci=0}startPace()}};
   if(pace)mark();else wEls.forEach(w=>w.className='w');
 }
 function mark(){
   if(!pace)return;
   const top=wEls[ci].offsetTop;
-  wEls.forEach((w,i)=>{w.className='w'+(i===ci?' cur':'')+(Math.abs(w.offsetTop-top)>12?' dim':(i<ci?' past':''))});
+  const pr=!!WPM[wpmI].pair;
+  wEls.forEach((w,i)=>{const cur=i===ci||(pr&&i===ci+1);w.className='w'+(cur?' cur':'')+(Math.abs(w.offsetTop-top)>12?' dim':(i<ci?' past':''))});
 }
 function startPace(){
-  clearInterval(timer);const ms=60000/WPM[wpmI].v;const pl=$('#play');if(pl){pl.textContent='Dur';pl.classList.remove('pulse')}
-  timer=setInterval(()=>{if(ci<wEls.length-1){ci++;mark()}else{clearInterval(timer);timer=null;if(pl)pl.textContent='Başla';burst(640,560,8)}},ms);
+  clearInterval(timer);const ms=60000/WPM[wpmI].v*(WPM[wpmI].pair?2:1);const pl=$('#play');if(pl){pl.textContent='Dur';pl.classList.remove('pulse')}
+  const stp=WPM[wpmI].pair?2:1;timer=setInterval(()=>{if(ci+stp<wEls.length){ci+=stp;mark()}else{clearInterval(timer);timer=null;if(pl)pl.textContent='Başla';burst(640,560,8)}},ms);
 }
 
 /* ============ 3) GÖRSEL + ANA FİKİR + OLAY SORULARI ============ */
