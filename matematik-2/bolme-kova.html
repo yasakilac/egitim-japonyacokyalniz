@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kova ile Bölme</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap');
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'Baloo 2','Nunito',system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 600px at 10% 5%,#0ea5e9aa,transparent 60%),radial-gradient(900px 700px at 95% 95%,#f59e0baa,transparent 60%),radial-gradient(700px 500px at 70% 10%,#10b98166,transparent 70%),linear-gradient(160deg,#0b3a5b,#134e6b 55%,#3b3a6b)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;touch-action:none}
+.sp{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.8;transform:scale(1.2)}}
+.zone{position:absolute;top:100px;height:450px;border-radius:40px;background:linear-gradient(170deg,#ffffff24,#ffffff0a);border:3px solid #ffffff44;box-shadow:inset 0 0 40px #ffffff12,0 16px 40px #0006;transition:box-shadow .3s,border-color .3s}
+.zone.hot{border-color:#fde047;box-shadow:inset 0 0 50px #fde04755,0 0 56px #fde047aa,0 16px 40px #0006}
+#zp{left:30px;width:400px}#zt{left:450px;width:400px}#zn{left:872px;width:380px;background:linear-gradient(170deg,#00000030,#00000012)}
+.m{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,var(--c1) 10% 44%,var(--c2) 100%);box-shadow:0 4px 7px #0006,inset -4px -5px 8px #0000003a;transition:left .5s cubic-bezier(.5,-.2,.3,1.2),top .5s cubic-bezier(.5,-.2,.3,1.2),transform .35s,opacity .35s}
+.m.mini{position:relative;display:inline-block;width:20px;height:20px;margin:2px;box-shadow:0 2px 4px #0006,inset -2px -3px 5px #0000003a;vertical-align:middle}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.bk{position:absolute;left:0;top:0;width:130px;height:130px;cursor:grab;touch-action:none;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .3s,filter .3s;z-index:5}
+.bk.drag{transition:none;cursor:grabbing;z-index:30;filter:drop-shadow(0 18px 14px #0008)}
+.bk.dim{opacity:.28;pointer-events:none;filter:grayscale(.7)}
+.bk.sel svg{filter:drop-shadow(0 0 14px #fde047)}
+.bk.inv{animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{0%,100%{rotate:0deg}25%{rotate:-6deg}75%{rotate:6deg}}
+.bk .in{position:absolute;left:0;top:0;width:130px;height:60px;pointer-events:none}
+.bk .in .m{position:absolute;width:26px;height:26px;transition:none}
+.ck{position:absolute;right:-6px;top:-10px;width:44px;height:44px;border-radius:50%;background:#22c55e;box-shadow:0 0 16px #22c55e;font:800 30px/44px 'Baloo 2';text-align:center}
+#top{position:absolute;left:0;top:0;width:1280px;height:72px}
+#back{position:absolute;left:24px;top:14px;width:62px;height:50px;border-radius:16px;background:#ffffff22;color:#fff;text-decoration:none;font:800 36px/50px 'Baloo 2',system-ui;text-align:center}
+#dots{position:absolute;left:0;width:1280px;top:18px;display:flex;justify-content:center;gap:16px}
+.dt{width:200px;height:42px;border-radius:21px;background:#ffffff22;color:#ffffffaa;font:800 24px/42px 'Baloo 2',system-ui;text-align:center;cursor:pointer;transition:all .3s}
+.dt.on{background:linear-gradient(90deg,#fbbf24,#fb7185);color:#fff;box-shadow:0 0 22px #fb7185aa}
+#xp{position:absolute;right:26px;top:16px;font:800 34px/46px 'Baloo 2',system-ui;color:#fde047;text-shadow:0 0 14px #f59e0b}
+.btn{position:absolute;border:0;cursor:pointer;color:#fff;font:800 38px 'Baloo 2',system-ui,sans-serif;border-radius:999px;padding:0 34px;height:78px;box-shadow:0 7px 0 var(--d),0 14px 24px #0006;background:var(--b);transition:transform .15s}
+.btn:active{transform:translateY(5px)}
+#again{--b:#06b6d4;--d:#0e7490;left:900px;top:626px;width:110px;padding:0;font-size:50px}
+#solve{--b:#a855f7;--d:#6b21a8;left:1030px;top:626px;width:220px;padding:0;display:none}
+.tally{position:absolute;left:890px;top:112px;width:350px;display:flex;flex-wrap:wrap;gap:6px}
+.tally svg{width:58px;height:58px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+#q{position:absolute;left:880px;top:392px;width:370px;text-align:center;display:none}
+#q .t{font:800 62px 'Baloo 2';text-shadow:0 4px 0 #0007;margin-bottom:8px}
+#q .r{display:flex;gap:12px;justify-content:center}
+.opt{width:112px;height:100px;border-radius:26px;border:0;font:800 62px 'Baloo 2',system-ui;color:#fff;cursor:pointer;box-shadow:0 8px 0 var(--d),0 16px 24px #0007;background:var(--b);transition:transform .15s,filter .2s}
+.opt:nth-child(1){--b:#3b82f6;--d:#1e40af}.opt:nth-child(2){--b:#ef4444;--d:#991b1b}.opt:nth-child(3){--b:#eab308;--d:#a16207}
+.opt:hover{filter:brightness(1.15);transform:translateY(-3px)}
+.opt.ok{--b:#22c55e;--d:#15803d}.opt.no{--b:#9a3412;--d:#431407;animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#mh{position:absolute;left:872px;width:380px;top:112px;text-align:center;font:800 92px/1 'Baloo 2';text-shadow:0 5px 0 #0007;display:none}
+#ml{position:absolute;left:900px;top:214px;width:330px;font:800 38px/1.22 'Baloo 2';display:none}
+#ml div{animation:pop .3s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+#ml .a{color:#fde68a}#ml .b{color:#67e8f9}
+#mf{position:absolute;left:880px;top:462px;width:370px;text-align:center;display:none;font:800 62px/1.1 'Baloo 2';text-shadow:0 5px 0 #0007}
+#mf div{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+#mf .g{color:#86efac}#mf .y{color:#fde047;font-size:46px}
+#groups{position:absolute;left:462px;top:112px;width:376px;height:426px;display:none;flex-wrap:wrap;gap:8px;align-content:flex-start;overflow:hidden}
+.chip{background:#ffffff26;border:2px solid #ffffff44;border-radius:16px;padding:3px 5px;white-space:nowrap;animation:pop .4s cubic-bezier(.3,1.6,.5,1);height:min-content}
+#fx{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;font-size:44px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(240deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="top"><a id="back" href="./">‹</a><div id="dots"><div class="dt" data-p="0">Kovala</div><div class="dt" data-p="1">İşlem</div></div><div id="xp">★ 0</div></div>
+  <div class="zone" id="zp"></div><div class="zone" id="zt"></div><div class="zone" id="zn"></div>
+  <div id="groups"></div>
+  <div id="board"></div>
+  <div class="tally" id="tally"></div>
+  <div id="mh"></div><div id="ml"></div><div id="mf"></div>
+  <div id="q"><div class="t">Kaç kova?</div><div class="r" id="qr"></div></div>
+  <div id="bks"></div>
+  <button class="btn" id="again">↻</button>
+  <button class="btn" id="solve">Çözümü gör</button>
+  <div id="fx"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),board=$('#board'),bks=$('#bks'),fx=$('#fx');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+for(let i=0;i<24;i++){const d=document.createElement('div');d.className='sp';const z=3+Math.random()*7;d.style.cssText=`left:${Math.random()*1280}px;top:${Math.random()*720}px;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s`;stage.insertBefore(d,stage.firstChild)}
+let xp=+(localStorage.getItem('kovaXp')||0);function addXp(n){xp+=n;localStorage.setItem('kovaXp',xp);$('#xp').textContent='★ '+xp}addXp(0);
+const TOTAL=60, SIZES=[2,3,4,5], COL={2:'#38bdf8',3:'#f472b6',4:'#a3e635',5:'#fb923c'};
+const PAL=[['#fca5a5','#dc2626'],['#93c5fd','#1d4ed8'],['#fde047','#ca8a04'],['#86efac','#15803d'],['#d8b4fe','#7e22ce'],['#fdba74','#c2410c']];
+const ZP={x:30,y:100,w:400,h:450},ZT={x:450,y:100,w:400,h:450};
+let page=0,pile=[],bucket=[],lock=null,poured=0,busy=false,finished=false,sel=null,tok=0;
+const done=JSON.parse(localStorage.getItem('kovaDone')||'{}');
+function mcol(i){const p=PAL[i%6];return `--c1:${p[0]};--c2:${p[1]}`}
+function slot(zone,i){const r=Math.floor(i/8),c=i%8;return {x:zone.x+22+c*46+(r%2)*21,y:zone.y+zone.h-60-r*50}}
+function mk(cls,x,y,i,parent){const d=document.createElement('div');d.className='m '+cls;d.style.cssText=`left:${x}px;top:${y}px;${mcol(i)}`;(parent||board).appendChild(d);return d}
+function burst(x,y,n=14){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='st';s.textContent='★';s.style.cssText=`left:${x}px;top:${y}px;color:${['#fde047','#67e8f9','#f9a8d4','#86efac'][i%4]};--x:${(Math.random()-.5)*520}px;--y:${(Math.random()-.8)*380}px`;fx.appendChild(s);setTimeout(()=>s.remove(),1300)}}
+function pailSVG(n,sz=130,tw=true){const c=COL[n];return `<svg viewBox="0 0 130 130" width="${sz}" height="${sz}"><path d="M30 44 Q65 4 100 44" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round"/><path d="M16 46 H114 L101 118 Q65 130 29 118 Z" fill="${c}"/><path d="M16 46 H114 L110 66 H20 Z" fill="#fff" opacity=".3"/><path d="M101 118 Q65 130 29 118 L33 100 Q65 110 97 100Z" fill="#000" opacity=".16"/><ellipse cx="65" cy="46" rx="49" ry="9" fill="#00000066"/><ellipse cx="65" cy="46" rx="49" ry="9" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>${tw?`<text x="65" y="102" font-size="50" font-weight="800" font-family="Baloo 2,system-ui" text-anchor="middle" fill="#fff" stroke="#0004" stroke-width="1.5">${n}</text>`:''}</svg>`}
+// kovalar
+const HOME={};SIZES.forEach((n,i)=>HOME[n]={x:140+i*190-65,y:574});
+function makeBuckets(){
+  bks.innerHTML='';bucket=[];
+  SIZES.forEach(n=>{const el=document.createElement('div');el.className='bk inv';el.innerHTML=pailSVG(n)+'<div class="in"></div>';
+    if(done[n]&&0){}
+    bks.appendChild(el);const b={n,el,x:HOME[n].x,y:HOME[n].y,rot:0,full:false};bucket.push(b);setT(b);attach(b);
+    if(done[n]){const c=document.createElement('div');c.className='ck';c.textContent='✓';el.appendChild(c)}});
+}
+function setT(b){b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${b.rot}deg)`}
+function paintFull(b){const w=b.el.querySelector('.in');w.innerHTML='';if(!b.full)return;const n=b.n;for(let i=0;i<n;i++){const m=document.createElement('div');m.className='m';m.style.cssText=`left:${65-n*10+i*20-3}px;top:${20+(i%2)*6}px;${mcol(i+b.n)}`;w.appendChild(m)}}
+function goHome(b){b.rot=0;b.x=HOME[b.n].x;b.y=HOME[b.n].y;b.el.classList.remove('drag');setT(b)}
+function toStage(e){const r=stage.getBoundingClientRect(),s=r.width/1280;return{x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}}
+const inZ=(p,z)=>p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h;
+function attach(b){
+  let d=null;
+  b.el.addEventListener('pointerdown',e=>{if(busy||finished)return;try{b.el.setPointerCapture(e.pointerId)}catch(_){};const p=toStage(e);d={ox:p.x-b.x,oy:p.y-b.y,sx:p.x,sy:p.y,mv:false};b.el.classList.remove('inv');b.el.classList.add('drag')});
+  b.el.addEventListener('pointermove',e=>{if(!d)return;const p=toStage(e);if(Math.abs(p.x-d.sx)+Math.abs(p.y-d.sy)>8)d.mv=true;b.x=p.x-d.ox;b.y=p.y-d.oy;setT(b);
+    $('#zp').classList.toggle('hot',!b.full&&inZ(p,ZP)||!b.full&&d.mv);$('#zt').classList.toggle('hot',b.full&&d.mv)});
+  const up=async e=>{if(!d)return;const p=toStage(e),was=d;d=null;$('#zp').classList.remove('hot');$('#zt').classList.remove('hot');
+    if(!was.mv){goHome(b);if(page===1&&!lock){sel=b.n;bucket.forEach(x=>x.el.classList.toggle('sel',x.n===sel));$('#solve').style.display='block'}return}
+    if(!b.full&&inZ(p,ZP)&&pile.length>=b.n){await fill(b)}
+    else if(b.full&&inZ(p,ZT)){await pour(b)}
+    goHome(b)};
+  b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up);
+}
+function setLock(n){lock=n;sel=n;bucket.forEach(x=>{x.el.classList.toggle('dim',x.n!==n);x.el.classList.toggle('sel',x.n===n)});
+  if(page===1){$('#mh').textContent=`${TOTAL} ÷ ${n}`}}
+async function fill(b,auto){
+  busy=true;if(lock===null)setLock(b.n);
+  const take=pile.splice(pile.length-b.n,b.n),bx=b.x+65,by=b.y+20;
+  take.forEach(m=>{m.style.left=bx-20+'px';m.style.top=by-20+'px';m.style.transform='scale(.45)'});
+  await sleep(420);take.forEach(m=>m.remove());b.full=true;paintFull(b);busy=false;
+}
+async function pour(b){
+  busy=true;b.rot=62;setT(b);await sleep(380);
+  const k=++poured,n=b.n,before=TOTAL-n*(k-1),after=TOTAL-n*k;
+  b.full=false;paintFull(b);
+  if(page===0){
+    const i0=(k-1)*n;for(let i=0;i<n;i++){const s=slot(ZT,i0+i),m=mk('',b.x+60,b.y+40,i0+i);m.style.transform='scale(.6)';await sleep(10);m.style.left=s.x+'px';m.style.top=s.y+'px';m.style.transform='scale(1)';await sleep(70)}
+    const t=document.createElement('div');t.innerHTML=pailSVG(b.n,58,false);t.firstChild.style.animation='pop .35s cubic-bezier(.3,1.6,.5,1)';$('#tally').appendChild(t.firstChild);
+  }else{
+    const ch=document.createElement('div');ch.className='chip';for(let i=0;i<n;i++){const m=document.createElement('span');m.className='m mini';m.style.cssText=mcol(k);ch.appendChild(m)}$('#groups').appendChild(ch);
+    const ln=document.createElement('div');ln.innerHTML=`<span class="a">${before}</span> − <span class="b">${n}</span> = <span class="a">${after}</span>`;const L=$('#ml');L.appendChild(ln);while(L.children.length>5)L.removeChild(L.firstChild);
+    await sleep(250);
+  }
+  await sleep(150);busy=false;
+  if(pile.length===0&&!bucket.some(x=>x.full))endRound(b.n);
+}
+async function endRound(n){
+  finished=true;const k=poured;await sleep(400);
+  if(page===0){
+    const ans=k,set=new Set([ans]);while(set.size<3){const v=ans+[-2,-1,1,2,3][Math.floor(Math.random()*5)];if(v>0)set.add(v)}
+    $('#q').style.display='block';const r=$('#qr');r.innerHTML='';
+    [...set].sort(()=>Math.random()-.5).forEach(v=>{const bt=document.createElement('button');bt.className='opt';bt.textContent=v;bt.onclick=()=>{
+      if(v===ans){[...r.children].forEach(x=>x.disabled=true);bt.classList.add('ok');burst(1060,420);addXp(1);done[n]=1;localStorage.setItem('kovaDone',JSON.stringify(done));setTimeout(()=>{if(finished)reset()},2300)}
+      else{bt.classList.remove('no');void bt.offsetWidth;bt.classList.add('no')}};r.appendChild(bt)});
+  }else{
+    const F=$('#mf');F.style.display='block';F.innerHTML=`<div class="g">${TOTAL} ÷ ${n} = ${k}</div><div class="y">${k} × ${n} = ${TOTAL}</div>`;burst(1060,420);addXp(1);done[n]=1;localStorage.setItem('kovaDone',JSON.stringify(done));
+  }
+}
+function reset(){
+  tok++;board.innerHTML='';pile=[];poured=0;lock=null;finished=false;busy=false;
+  $('#tally').innerHTML='';$('#q').style.display='none';$('#mf').style.display='none';$('#ml').innerHTML='';$('#groups').innerHTML='';
+  makeBuckets();
+  for(let i=0;i<TOTAL;i++){const s=slot(ZP,i);pile.push(mk('',s.x,s.y,i))}
+  $('#mh').textContent=`${TOTAL} ÷ ?`;
+  if(sel&&page===1){bucket.forEach(x=>x.el.classList.toggle('sel',x.n===sel))}
+  $('#solve').style.display=(page===1&&sel)?'block':'none';
+}
+function setPage(p){
+  page=p;sel=null;document.querySelectorAll('.dt').forEach((d,i)=>d.classList.toggle('on',i===p));
+  const m=p===1;$('#groups').style.display=m?'flex':'none';$('#mh').style.display=$('#ml').style.display=m?'block':'none';
+  $('#zt').style.opacity=m?.6:1;reset();
+}
+async function solveAuto(){
+  const keep=sel;reset();const my=++tok;const n=keep||5;sel=n;await sleep(300);
+  const b=bucket.find(x=>x.n===n);setLock(n);
+  while(pile.length>=n&&my===tok){
+    b.x=ZP.x+120;b.y=ZP.y+120;b.el.classList.add('drag');setT(b);await sleep(450);if(my!==tok)return;
+    await fill(b);if(my!==tok)return;
+    b.x=ZT.x+90;b.y=ZT.y+40;setT(b);await sleep(550);if(my!==tok)return;
+    await pour(b);if(my!==tok)return;goHome(b);await sleep(320);
+  }
+}
+$('#again').onclick=()=>{sel=null;reset()};
+$('#solve').onclick=()=>solveAuto();
+document.querySelectorAll('.dt').forEach(d=>d.onclick=()=>setPage(+d.dataset.p));
+setPage(0);
+</script>
+</body>
+</html>

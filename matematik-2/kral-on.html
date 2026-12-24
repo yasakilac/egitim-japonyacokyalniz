@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kral On</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap');
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#140b3d;font-family:'Baloo 2','Nunito',system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 600px at 12% 8%,#7c3aedaa,transparent 60%),radial-gradient(900px 700px at 92% 92%,#e11d79aa,transparent 60%),radial-gradient(600px 400px at 80% 10%,#06b6d455,transparent 70%),linear-gradient(160deg,#1b1a66,#3b1a7a 55%,#6b1d6e)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.sp{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.8;transform:scale(1.2)}}
+.dig{position:absolute;top:84px;width:300px;text-align:center;font-weight:800;font-size:165px;line-height:1;text-shadow:0 0 36px #22d3ee,0 8px 0 #0007;transition:all .5s}
+.dig.pl{color:#fde68a;text-shadow:0 0 30px #f59e0b,0 6px 0 #0007;width:120px;font-size:130px;top:100px}
+.frame{position:absolute;width:420px;height:180px;top:290px;border-radius:30px;background:linear-gradient(160deg,#ffffff26,#ffffff0d);border:3px solid #ffffff55;box-shadow:inset 0 0 34px #ffffff1a,0 14px 34px #0006;transition:box-shadow .5s,border-color .5s,opacity .5s}
+.frame.glow{border-color:#fde047;box-shadow:inset 0 0 40px #fde04755,0 0 50px #fde047aa,0 14px 34px #0006}
+.cell{position:absolute;width:72px;height:72px;border-radius:20px;background:#0000003a;box-shadow:inset 0 3px 8px #0008}
+.m{position:absolute;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,var(--c1) 10% 44%,var(--c2) 100%);box-shadow:0 5px 9px #0006,inset -5px -7px 11px #0000003a;transition:left .55s cubic-bezier(.5,-.3,.3,1.3),top .55s cubic-bezier(.5,-.3,.3,1.3),transform .3s,opacity .4s;--c1:#67e8f9;--c2:#0891b2}
+.m.b{--c1:#fdba74;--c2:#ea580c}
+.m.g{--c1:#fde047;--c2:#d97706;animation:pul .7s ease-in-out infinite alternate}
+.m.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.m.click{cursor:pointer;animation:pul .7s ease-in-out infinite alternate}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pul{from{transform:scale(1)}to{transform:scale(1.14)}}
+.chip{position:absolute;top:494px;min-width:116px;height:96px;padding:0 22px;border-radius:26px;font-weight:800;font-size:68px;display:flex;align-items:center;justify-content:center;color:#4c1d95;background:linear-gradient(#fff,#e9d5ff);box-shadow:0 7px 0 #7e22ce,0 16px 26px #0007;transition:all .6s cubic-bezier(.4,0,.2,1)}
+.chip.gold{background:linear-gradient(#fef9c3,#fde047);color:#78350f;box-shadow:0 7px 0 #b45309,0 0 40px #fde047aa,0 16px 26px #0007}
+.chip.hide{opacity:0;transform:scale(.4)}
+.chip.res{background:linear-gradient(#bbf7d0,#4ade80);color:#064e3b;box-shadow:0 7px 0 #15803d,0 0 44px #4ade80aa,0 16px 26px #0007;font-size:84px;height:110px}
+#cap{position:absolute;left:0;top:604px;width:1280px;text-align:center;font-weight:800;font-size:80px;line-height:1;text-shadow:0 5px 0 #0007;min-height:100px}
+#cap span{display:inline-block;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+#cap .y{color:#fde047}#cap .c{color:#67e8f9}#cap .o{color:#fdba74}#cap .gr{color:#86efac}
+#opts{position:absolute;left:0;width:1280px;display:flex;justify-content:center;gap:44px}
+.opt{width:220px;height:120px;border-radius:32px;border:0;font:800 84px 'Baloo 2',system-ui,sans-serif;color:#fff;cursor:pointer;transition:transform .15s,filter .2s;box-shadow:0 10px 0 var(--d),0 20px 30px #0007;background:var(--b)}
+.opt:nth-child(1){--b:#3b82f6;--d:#1e40af}.opt:nth-child(2){--b:#ef4444;--d:#991b1b}.opt:nth-child(3){--b:#eab308;--d:#a16207}
+.opt:hover{filter:brightness(1.15);transform:translateY(-4px)}
+.opt:active{transform:translateY(6px);box-shadow:0 4px 0 var(--d),0 10px 16px #0007}
+.opt.ok{--b:#22c55e;--d:#15803d;animation:pop .5s both}
+.opt.no{--b:#9a3412;--d:#431407;animation:shake .45s}
+.opt:disabled{cursor:default;opacity:.55}
+@keyframes shake{20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
+.btn{position:absolute;border:0;cursor:pointer;color:#fff;font:800 40px 'Baloo 2',system-ui,sans-serif;border-radius:999px;padding:0 38px;height:84px;box-shadow:0 7px 0 var(--d),0 14px 24px #0006;background:var(--b);transition:transform .15s}
+.btn:active{transform:translateY(5px)}
+#solve{--b:#a855f7;--d:#6b21a8;left:50%;margin-left:-170px;width:340px;top:560px;display:none}
+#next{--b:#22c55e;--d:#15803d;right:34px;bottom:30px;width:120px;padding:0;display:none;font-size:56px;animation:pul .8s ease-in-out infinite alternate}
+#again{--b:#06b6d4;--d:#0e7490;right:170px;bottom:30px;width:120px;padding:0;font-size:52px;display:none}
+#top{position:absolute;left:0;top:0;width:1280px;height:72px}
+#back{position:absolute;left:24px;top:14px;width:62px;height:50px;border-radius:16px;background:#ffffff22;color:#fff;text-decoration:none;font:800 36px/50px 'Baloo 2',system-ui;text-align:center}
+#dots{position:absolute;left:0;width:1280px;top:18px;display:flex;justify-content:center;gap:16px}
+.dt{width:164px;height:42px;border-radius:21px;background:#ffffff22;color:#ffffffaa;font:800 24px/42px 'Baloo 2',system-ui;text-align:center;cursor:pointer;transition:all .3s}
+.dt.on{background:linear-gradient(90deg,#f472b6,#a78bfa);color:#fff;box-shadow:0 0 22px #f472b6aa}
+.dt.done{background:#22c55e66;color:#fff}
+#xp{position:absolute;right:26px;top:16px;font:800 34px/46px 'Baloo 2',system-ui;color:#fde047;text-shadow:0 0 14px #f59e0b}
+#fx{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;font-size:44px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(240deg);opacity:0}}
+.cell.need{box-shadow:inset 0 0 0 4px #fde047,0 0 20px #fde047aa;animation:pul .8s ease-in-out infinite alternate;background:#fde04733}
+.pls{position:absolute;top:262px;width:90px;text-align:center;font:800 90px 'Baloo 2';color:#fde68a}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="top"><a id="back" href="./">‹</a><div id="dots"><div class="dt" data-i="0">İzle</div><div class="dt" data-i="1">Sen yap</div><div class="dt" data-i="2">Tahmin et</div></div><div id="xp">★ 0</div></div>
+  <div id="board"></div>
+  <div id="cap"></div>
+  <div id="opts"></div>
+  <button class="btn" id="solve">Çözümü gör</button>
+  <button class="btn" id="again">↻</button>
+  <button class="btn" id="next">›</button>
+  <div id="fx"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), stage=$('#stage'), board=$('#board'), cap=$('#cap'), opts=$('#opts'), fx=$('#fx');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+for(let i=0;i<26;i++){const d=document.createElement('div');d.className='sp';const z=3+Math.random()*7;d.style.cssText=`left:${Math.random()*1280}px;top:${Math.random()*720}px;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;stage.insertBefore(d,stage.firstChild)}
+
+let xp=+(localStorage.getItem('kralOnXp')||0);const xpEl=$('#xp');function addXp(n){xp+=n;localStorage.setItem('kralOnXp',xp);xpEl.textContent='★ '+xp}addXp(0);
+const FA=170, FB=690, FY=290;           // çerçeve sol üst
+const cx=(f,i)=>f+18+(i%5)*80+6, cy=(i)=>FY+18+Math.floor(i/5)*80+6;
+let tok=0;
+const PROB=[[[8,7],[9,6]],[[8,5],[9,4],[7,6],[6,8]],[[9,5],[8,6],[7,8],[6,7],[9,9],[5,8],[9,7]]];
+let stageNo=0, idx=0, done=[false,false,false];
+
+function el(cls,html,style,parent){const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;if(style)d.style.cssText=style;(parent||board).appendChild(d);return d}
+function burst(x,y,n=14){for(let i=0;i<n;i++){const s=el('st','★',`left:${x}px;top:${y}px;color:${['#fde047','#67e8f9','#f9a8d4','#86efac'][i%4]};--x:${(Math.random()-.5)*520}px;--y:${(Math.random()-.8)*380}px`,fx);setTimeout(()=>s.remove(),1300)}}
+function build(a,b,withMarbles=true,interactive=false){
+  board.innerHTML='';opts.innerHTML='';cap.innerHTML='';
+  const o={a,b,A:[],B:[]};
+  o.dA=el('dig',a,`left:${FA+105-150}px`);el('dig pl','+',`left:${640-60}px`);o.dB=el('dig',b,`left:${FB+105-150}px`);
+  o.fA=el('frame','',`left:${FA}px`);o.fB=el('frame','',`left:${FB}px`);
+  for(const f of [o.fA,o.fB])for(let i=0;i<10;i++)el('cell','',`left:${18+(i%5)*80}px;top:${18+Math.floor(i/5)*80}px`,f);
+  if(withMarbles){
+    for(let i=0;i<a;i++){const m=el('m pop','',`left:${cx(FA,i)}px;top:${cy(i)}px;animation-delay:${i*70}ms`);o.A.push(m)}
+    for(let i=0;i<b;i++){const m=el('m b pop','',`left:${cx(FB,i)}px;top:${cy(i)}px;animation-delay:${(a+i)*70}ms`);o.B.push(m)}
+  }
+  setTimeout(()=>board.querySelectorAll('.m').forEach(m=>m.classList.remove('pop')),(a+b)*70+800);
+  return o;
+}
+const place=(m,f,i)=>{m.style.left=cx(f,i)+'px';m.style.top=cy(i)+'px'};
+function capHTML(parts){cap.innerHTML=parts.map(([t,c])=>`<span class="${c||''}">${t}</span>`).join(' ')}
+
+// Animasyonlu çözüm (izle + "çözümü gör")
+async function demo(a,b){
+  const my=++tok, ok=()=>my===tok;
+  const need=10-a, rest=b-need, total=a+b;
+  const o=build(a,b,true);
+  await sleep((a+b)*70+600); if(!ok())return;
+  const cA=el('chip',a,`left:${FA+210-58}px`), cB=el('chip',b,`left:${FB+210-58}px`);
+  await sleep(1100); if(!ok())return;
+  // kutu bölünür
+  cB.style.opacity=0;
+  const c1=el('chip gold',need,`left:${FB+210-58}px`), c2=el('chip',rest,`left:${FB+210-58}px`);
+  await sleep(60); c1.style.left=(FB+210-58-90)+'px'; c2.style.left=(FB+210-58+90)+'px';
+  for(let i=0;i<need;i++)o.B[i].classList.add('g');
+  await sleep(1500); if(!ok())return;
+  // taşı
+  capHTML([[a,'c'],['+','y'],[need,'y'],['=','y'],['10','gr']].slice(0,0));
+  for(let i=0;i<need;i++){o.B[i].classList.remove('g');place(o.B[i],FA,a+i);await sleep(420);if(!ok())return}
+  o.fA.classList.add('glow');c1.style.left=(FA+210-58)+'px';c1.style.opacity=0;cA.textContent='10';cA.classList.add('gold');
+  capHTML([[a,'c'],['+','y'],[need,'y'],['=','y'],[10,'gr']]);
+  await sleep(1700); if(!ok())return;
+  capHTML([[10,'gr'],['+','y'],[rest,'o'],['=','y'],[total,'gr']]);
+  c2.classList.add('gold');
+  for(const m of o.B.slice(need))m.classList.add('g');
+  await sleep(1700); if(!ok())return;
+  for(const m of o.B.slice(need))m.classList.remove('g');
+  c2.style.opacity=0;cA.classList.remove('gold');cA.classList.add('res');cA.textContent=total;cA.style.left=(640-58)+'px';
+  o.dB.style.opacity=.55;
+  capHTML([[a,'c'],['+','y'],[b,'o'],['=','y'],[total,'gr']]);
+  burst(640,520);addXp(1);
+  await sleep(1200);
+  return ok();
+}
+
+// Sen yap
+async function interactive(a,b){
+  const my=++tok, ok=()=>my===tok;
+  const need=10-a, rest=b-need, total=a+b;
+  const o=build(a,b,true);
+  await sleep((a+b)*70+500); if(!ok())return;
+  const cA=el('chip',a,`left:${FA+210-58}px`), cB=el('chip',b,`left:${FB+210-58}px`);
+  let moved=0;
+  const cells=[...o.fA.querySelectorAll('.cell')];for(let i=a;i<10;i++)cells[i].classList.add('need');
+  for(const m of o.B)m.classList.add('click');
+  capHTML([['10','y'],['olsun','']]);cap.style.fontSize='64px';
+  o.B.forEach(m=>{m.style.cursor='pointer';m.onpointerdown=async()=>{
+    if(!ok()||m.dataset.used)return;
+    if(moved>=need){m.style.animation='none';m.style.transform='scale(.8)';setTimeout(()=>m.style.transform='',200);return}
+    m.dataset.used=1;m.classList.remove('click','pop');m.style.animation='none';place(m,FA,a+moved);cells[a+moved].classList.remove('need');moved++;
+    cB.textContent=b-moved;
+    if(moved===need){
+      o.B.forEach(x=>{x.classList.remove('click');x.style.cursor='default'});
+      o.fA.classList.add('glow');cA.textContent='10';cA.classList.add('gold');
+      await sleep(900);if(!ok())return;
+      cap.style.fontSize='';
+      cB.textContent=rest;cB.classList.add('gold');o.dA.textContent='10';o.dB.textContent=rest;cap.innerHTML='';
+      showOptions(total,610,async good=>{ if(!good)return;
+        opts.innerHTML='';capHTML([[10,'gr'],['+','y'],[rest,'o'],['=','y'],[total,'gr']]);
+        burst(640,500);addXp(1);cB.style.opacity=0;cA.classList.remove('gold');cA.classList.add('res');cA.textContent=total;cA.style.left=(640-58)+'px';
+        await sleep(2000);if(!ok())return;advance();
+      });
+    }
+  }});
+}
+function showOptions(ans,top,cb,keep){
+  const set=new Set([ans]);let tries=0;
+  while(set.size<3&&tries++<50){const d=[ -10,-1,1,2,-2,10][Math.floor(Math.random()*6)];const v=ans+d;if(v>=10&&v<=20)set.add(v)}
+  const arr=[...set].sort(()=>Math.random()-.5);
+  opts.style.top=top+'px';opts.innerHTML='';
+  arr.forEach(v=>{const b=document.createElement('button');b.className='opt';b.textContent=v;
+    b.onclick=()=>{ if(b.disabled)return;
+      if(v===ans){[...opts.children].forEach(x=>x.disabled=true);b.disabled=false;b.classList.add('ok');cb(true)}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');cb(false)}};
+    opts.appendChild(b)});
+}
+// Tahmin et
+async function guess(a,b){
+  const my=++tok, ok=()=>my===tok, total=a+b;
+  const o=build(a,b,false);
+  o.fA.style.display=o.fB.style.display='none';
+  $('#solve').style.display='none';
+  showOptions(total,380,good=>{
+    $('#solve').style.display='block';
+    if(good){burst(640,420);addXp(1);$('#next').style.display='block'}
+  });
+  $('#solve').onclick=async()=>{ $('#solve').style.display='none';opts.innerHTML='';
+    o.fA.style.display=o.fB.style.display='';
+    const r=await demo(a,b); if(r){$('#next').style.display='block'} };
+}
+
+function advance(){
+  const L=PROB[stageNo];
+  if(idx+1<L.length){idx++;start()}
+  else{done[stageNo]=true;if(stageNo<2){stageNo++;idx=0;start()}else{finish()}}
+}
+async function finish(){
+  tok++;board.innerHTML='';opts.innerHTML='';cap.innerHTML='';$('#solve').style.display=$('#next').style.display='none';
+  el('dig','★',`left:490px;top:120px;color:#fde047;font-size:300px;width:300px`);
+  capHTML([['Kral On!','y']]);cap.style.top='440px';cap.style.fontSize='140px';burst(640,300,30);
+  $('#again').style.display='block';
+}
+function start(){
+  tok++;cap.style.top='604px';cap.style.fontSize='';
+  $('#solve').style.display=$('#next').style.display=$('#again').style.display='none';
+  document.querySelectorAll('.dt').forEach((d,i)=>{d.classList.toggle('on',i===stageNo);d.classList.toggle('done',done[i]&&i!==stageNo)});
+  const [a,b]=PROB[stageNo][idx];
+  if(stageNo===0){demo(a,b).then(r=>{if(r)$('#next').style.display='block'});$('#again').style.display='block'}
+  else if(stageNo===1)interactive(a,b);
+  else guess(a,b);
+}
+$('#next').onclick=advance;
+$('#again').onclick=()=>{if(!board.querySelector('.dig')||cap.textContent.includes('Kral On')){stageNo=0;idx=0;done=[false,false,false]}start()};
+document.querySelectorAll('.dt').forEach(d=>d.onclick=()=>{stageNo=+d.dataset.i;idx=0;start()});
+start();
+</script>
+</body>
+</html>
