@@ -20,7 +20,8 @@ button{font:inherit;color:#fff;border:0;cursor:pointer}
 #sag{left:800px;top:90px;width:450px;height:610px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #baykus{position:absolute;left:30px;top:618px;font-size:66px;line-height:90px;animation:sal 2.4s ease-in-out infinite}
 @keyframes sal{50%{transform:translateY(-8px) rotate(-6deg)}}
-#balon{position:absolute;left:125px;top:622px;width:655px;height:84px;border-radius:30px;background:#fff;color:#1e2a5a;font-size:22px;line-height:1.15;padding:4px 82px 4px 22px;display:flex;align-items:center;overflow:hidden}
+#balon{position:absolute;left:125px;top:622px;width:655px;height:84px;border-radius:30px;background:#fff;color:#1e2a5a;font-size:22px;line-height:1.15;padding:4px 200px 4px 22px;display:flex;align-items:center;overflow:hidden}
+#kis{position:absolute;right:80px;top:12px;width:112px;height:60px;border-radius:22px;background:#35389b;font-size:24px}
 #oku{position:absolute;right:8px;top:12px;width:64px;height:60px;border-radius:22px;background:#35389b;font-size:30px}
 .ikon{position:absolute;top:14px;width:62px;height:52px;border-radius:16px;background:#ffffff22;font-size:28px}
 .ikon.kapali{opacity:.35}
@@ -108,20 +109,28 @@ const SES={
 };
 const cal=(ad,x)=>{if(sesAcik)try{SES[ad](x)}catch(_){}};
 let mi=0;setInterval(()=>{if(muzik&&sesAcik)try{nota([262,330,392,330,294,349,440,349][mi++%8],0,.5,'sine',.035)}catch(_){}},420);
-function seslendir(t){
-  if(!window.speechSynthesis)return;speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t.replace(/<[^>]*>/g,' ').replace(/÷/g,' bölü ').replace(/×/g,' çarpı ').replace(/−/g,' eksi ').replace(/▢/g,' kutu ').replace(/[^\p{L}\p{N}\s.,?!':+=-]/gu,''));
-  u.lang='tr-TR';u.rate=.9;speechSynthesis.speak(u);
+/* sesler: ses-uret.mjs ile önceden üretilen Microsoft (Emel) kayıtları, ses/ klasöründe */
+const temiz=t=>t.replace(/<[^>]*>/g,' ').replace(/÷/g,' bölü ').replace(/×/g,' çarpı ').replace(/−/g,' eksi ').replace(/▢/g,' kutu ').replace(/[^\p{L}\p{N}\s.,?!':+=-]/gu,'').replace(/\s+/g,' ').trim();
+const ozet=t=>{let h=2166136261;for(const c of temiz(t))h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(16)};
+let calan=null;
+const DUZEY=[1,.6,.3,0],duzeyYazi=()=>['🔊','🔉','🔈','🔇'][duzey]+' '+['100','60','30','0'][duzey];
+let duzey=+(al('duzey')||0)%4;
+function kis(b){duzey=(duzey+1)%4;koy('duzey',duzey);b.textContent=duzeyYazi();if(calan){calan.volume=DUZEY[duzey];calan.muted=!DUZEY[duzey]}}
+const sus=()=>{if(calan){calan.onended=null;calan.pause();calan=null}};
+function seslendir(...p){
+  sus();const t=p.shift();if(!t)return;
+  calan=new Audio('ses/'+ozet(t)+'.mp3');calan.volume=DUZEY[duzey];calan.muted=!DUZEY[duzey];calan.onended=()=>seslendir(...p);calan.play().catch(()=>{});
 }
+const SAYILAR=[125,147,218,236,345,417,528,599]; /* problem sayıları sabit: kayıtları hazır */
 
 /* ---------- sahne ---------- */
-let yildiz=+(al('yildiz')||0),durak=0,no=0,tur=0,sonSoz='',yanlisSay=0;
+let yildiz=+(al('yildiz')||0),durak=0,no=0,tur=0,sonSoz='',sonParca=null,yanlisSay=0;
 const bitenler=JSON.parse(al('biten')||'[]');
 window.cevapla=null; /* sıradaki doğru düğme: iki yanlıştan sonra parlar */
 function el(tag,cls,html,ust,stil){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;if(stil)d.style.cssText=stil;if(ust)ust.appendChild(d);return d}
 function dugme(html,fn,cls,ust,stil){const b=el('button',cls,html,ust,stil);b.onclick=()=>{cal('tik');fn(b)};return b}
 const sonra=(ms,fn)=>{const t=tur;setTimeout(()=>{if(t===tur)fn()},ms)}; /* ekran değiştiyse iptal */
-function soyle(t,oku=true){sonSoz=t;const b=$('#soz');if(b)b.innerHTML=t;if(oku&&konus)seslendir(t)}
+function soyle(t,oku=true){sonSoz=t;sonParca=null;const b=$('#soz');if(b)b.innerHTML=t;if(oku&&konus)seslendir(t)}
 function yanlis(dug,ipucu){
   cal('yanlis');if(dug){dug.classList.remove('salla');void dug.offsetWidth;dug.classList.add('salla')}
   soyle('🤔 '+ipucu);
@@ -146,7 +155,8 @@ function oyunEkrani(){
   el('div','zone',null,stage).id='sol';el('div','zone',null,stage).id='sag';
   el('div','','🦉',stage).id='baykus';
   const b=el('div','','<span id="soz"></span>',stage);b.id='balon';
-  dugme('🔊',()=>seslendir(sonSoz),'',b).id='oku';
+  dugme('🔊',()=>seslendir(...[].concat(sonParca||sonSoz)),'',b).id='oku';
+  dugme(duzeyYazi(),kis,'',b).id='kis';
   return {sol:$('#sol'),sag:$('#sag')};
 }
 function bitti(yazi){
@@ -156,7 +166,7 @@ function bitti(yazi){
   const s=$('#sag');s.innerHTML='';
   if(no<d[3]){
     const o=ovgu();el('div','soru pop',`${o} ⭐`,s);el('div','soru',yazi,s);
-    const b=dugme('Sıradaki ▶',()=>d[4](),'btn yes pop',s);window.cevapla=()=>b;soyle(`${o} ${yazi}`);
+    const b=dugme('Sıradaki ▶',()=>d[4](),'btn yes pop',s);window.cevapla=()=>b;soyle(`${o} ${yazi}`,false);sonParca=o;if(konus)seslendir(o);
   }else{
     if(!bitenler.includes(durak)){bitenler.push(durak);koy('biten',JSON.stringify(bitenler))}
     el('div','soru pop','🏆<br>Durak tamam!',s,'font-size:54px');el('div','soru',yazi,s);
@@ -165,7 +175,7 @@ function bitti(yazi){
   }
 }
 function harita(){
-  sahne();if(window.speechSynthesis)speechSynthesis.cancel();
+  sahne();sus();
   el('div','pop','Bölme Macerası',stage,'position:absolute;left:0;width:100%;text-align:center;top:60px;font-size:66px;text-shadow:0 6px 0 #0007');
   const ac_=(simge,acik,fn,x)=>dugme(simge,b=>b.classList.toggle('kapali',!fn()),'ikon'+(acik?'':' kapali'),stage,`left:${x}px`);
   ac_('🔊',sesAcik,()=>(sesAcik=!sesAcik,koy('ses',sesAcik?'1':'0'),sesAcik),30);
@@ -342,11 +352,11 @@ const HIKAYE=[
 const metin=(h,a,b)=>`${h[0]}, ${a} tane ${h[2]} topladı. Bunları ${b} ${h[5]} eşit olarak paylaştırdı.`;
 const kart=(sol,h,yazi)=>{sol.innerHTML='';el('div','hikaye pop',`<big>${h[1]}${h[3]}</big><div>${yazi}</div>`,sol)};
 function problem(){
-  const {sol,sag}=oyunEkrani(),h=HIKAYE[no%5],b=R(3,8),a=R(110,600),q=Math.floor(a/b),r=a%b,kalanSor=no%2===1&&r>0;
+  const {sol,sag}=oyunEkrani(),h=HIKAYE[no%5],b=R(3,8),a=sec(SAYILAR),q=Math.floor(a/b),r=a%b,kalanSor=no%2===1&&r>0;
   const soru=kalanSor?`Artan kaç ${h[2]} vardır?`:`Her ${h[5]} kaç ${h[2]} düşer?`,p=`${metin(h,a,b)}<br><span style="color:#fde047">${soru}</span>`;
-  kart(sol,h,p);el('div','soru','Hangi işlemi yapmalıyız?',sag);soyle(`${metin(h,a,b)} ${soru}`);
+  kart(sol,h,p);el('div','soru','Hangi işlemi yapmalıyız?',sag);soyle(`${metin(h,a,b)} ${soru}`,false);sonParca=[metin(h,a,b),soru];if(konus)seslendir(...sonParca);
   secenekler(sag,["➕ Toplama","➖ Çıkarma","✖️ Çarpma","➗ Bölme"],"➗ Bölme",()=>uzun(a,b,()=>{
-    kart(sol,h,p);sag.innerHTML='';el('div','soru','Problemin cevabı hangisi?',sag);soyle(`${soru} Cevabı yaz.`);
+    kart(sol,h,p);sag.innerHTML='';el('div','soru','Problemin cevabı hangisi?',sag);soyle(`${soru} Cevabı yaz.`,false);sonParca=[soru,'Cevabı yaz.'];if(konus)seslendir(...sonParca);
     tuslar(sag,kalanSor?r:q,()=>bitti(`Problem çözüldü! 🕵️<br>Cevap: ${kalanSor?r:q}`),kalanSor?"Artan, yani kalan.":"Her birine düşen, yani bölüm.");
   },true),'“Eşit olarak paylaştırdı” ne demek?');
 }
@@ -357,7 +367,7 @@ function kur(){
     const k=el('div','sira',null,sag);let ilk;liste.forEach(([y,v],i)=>{const d=dugme(y,()=>{fn(v);},cls,k,renk(i));ilk=ilk||d});window.cevapla=()=>ilk};
   taslak();
   sor('Kahramanını seç',HIKAYE.map(h=>[`${h[1]} ${h[0]} · ${h[3]} ${h[2]}`,h]),'opt yazi',h=>{s.h=h;taslak();
-  sor('Kaç tane olsun?',kar([R(120,299),R(300,599),R(600,999)]).map(v=>[v,v]),'opt',a=>{s.a=a;taslak();
+  sor('Kaç tane olsun?',kar([...SAYILAR]).slice(0,3).map(v=>[v,v]),'opt',a=>{s.a=a;taslak();
   sor(`Kaç ${h[4]} olsun?`,[3,4,5,6,7,8].map(v=>[v,v]),'opt',b=>{s.b=b;taslak();soruSec()})})});
   function soruSec(){
     const h=s.h,dogru=`Her ${h[5]} kaç ${h[2]} düşer?`;
