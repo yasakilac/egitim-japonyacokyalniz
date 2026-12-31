@@ -166,7 +166,8 @@ function bitti(yazi){
   const s=$('#sag');s.innerHTML='';
   if(no<d[3]){
     const o=ovgu();el('div','soru pop',`${o} ⭐`,s);el('div','soru',yazi,s);
-    const b=dugme('Sıradaki ▶',()=>d[4](),'btn yes pop',s);window.cevapla=()=>b;soyle(`${o} ${yazi}`,false);sonParca=o;if(konus)seslendir(o);
+    soyle(`${o} ${yazi}`,false);sonParca=o;if(konus)seslendir(o);
+    sonra(2000,d[4]); /* kendiliğinden geçiş; panelde düğme yok, çift dokunuş soru atlatamaz. Haritaya dönülürse iptal */
   }else{
     if(!bitenler.includes(durak)){bitenler.push(durak);koy('biten',JSON.stringify(bitenler))}
     el('div','soru pop','🏆<br>Durak tamam!',s,'font-size:54px');el('div','soru',yazi,s);
@@ -375,7 +376,9 @@ function kur(){
     secenekler(sag,kar([dogru,`${h[0]} kaç yaşındadır?`,`${h[4]} ne renktir?`]),dogru,()=>{
       kart(sol,h,`${metin(h,s.a,s.b)} <span style="color:#fde047">${dogru}</span>`);
       sag.innerHTML='';el('div','soru','Senin problemin hazır! 🌟<br><small>Yüksek sesle oku.</small>',sag);
-      const d=dugme('Çözelim ▶',()=>uzun(s.a,s.b,bitti,true),'btn yes pop',sag);window.cevapla=()=>d;soyle('Senin problemin hazır. Yüksek sesle oku, sonra çöz.');
+      let basladi=false;const basla=()=>{if(basladi)return;basladi=true;uzun(s.a,s.b,bitti,true)};
+      const d=dugme('Çözelim ▶',basla,'btn yes pop',sag);window.cevapla=()=>d;soyle('Senin problemin hazır. Yüksek sesle oku, sonra çöz.');
+      sonra(12000,basla); /* yüksek sesle okuma payı; düğme erken geçmek için */
     },'Bu soru sayılarla çözülebiliyor mu?');
   }
 }
