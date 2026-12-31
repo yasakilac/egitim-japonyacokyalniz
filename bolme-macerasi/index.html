@@ -62,6 +62,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer}
 .islemler span.su{background:linear-gradient(90deg,#fbbf24,#fb7185);box-shadow:0 0 22px #fb7185aa;transform:scale(1.12)}
 .hikaye{position:absolute;inset:30px;font-size:36px;line-height:1.4;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
 .hikaye big{font-size:110px;line-height:1.2;animation:sal 2.4s ease-in-out infinite}
+.kucuk{position:absolute;left:442px;top:290px;width:292px;padding:10px 14px;border-radius:22px;background:#ffffff1f;font-size:21px;line-height:1.3;text-align:center}
 .vagon{position:absolute;top:262px;width:145px;height:130px;border-radius:24px;border:5px dashed #ffffff55;font-size:30px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .vagon.dolu{border:0;background:var(--b);box-shadow:0 8px 0 var(--d)}
 .vagon.dolu::before,.vagon.dolu::after{content:"";position:absolute;bottom:-30px;width:36px;height:36px;border-radius:50%;background:#1f2937;border:7px solid #9ca3af;left:18px}
@@ -123,7 +124,9 @@ function seslendir(...p){
   sus();const t=p.shift();if(!t)return;
   calan=new Audio('ses/'+ozet(t)+'.mp3');calan.volume=DUZEY[duzey];calan.muted=!DUZEY[duzey];calan.onended=()=>seslendir(...p);calan.play().catch(()=>{});
 }
-const SAYILAR=[125,147,218,236,345,417,528,599],DORT=[1248,1475,1836,2145,2316,2450,2718,2964],PROB={1:[12,15,16,18,20],2:[24,27,32,36,45],3:[36,48,52,63,75],4:[78,84,90,96,99],5:SAYILAR,6:DORT},IKI=[11,12,15]; /* problem sayıları ve iki basamaklı bölenler sabit: kayıtları hazır */
+const SAYILAR=[125,147,218,236,345,417,528,599],DORT=[1248,1475,1836,2145,2316,2450,2718,2964],PROB={1:[12,15,16,18,20],2:[24,27,32,36,45],3:[36,48,52,63,75],4:[78,84,90,96,99],5:SAYILAR,6:DORT}; /* problem sayıları sabit: kayıtları hazır */
+/* 4. sınıf sonu, iki basamaklıya bölme: sabit [bölünen, bölen] bankası (her bölene 5 üç, 5 dört basamaklı); kayıtları hazır */
+const IKIB=[11,12,13,14,15,16,17,18,19,20,30,40,50].flatMap(b=>[...Array(10)].map((_,i)=>[i<5?b*10+(b*97+i*173)%(1000-b*10):1000+(b*389+i*1811)%9000,b]));
 
 /* ---------- sınıf (zorluk tavanı) ve modlar ----------
    Basamak: 0=1. sınıf, 1=2, 2=2 sonu, 3=3, 4=3 sonu, 5=4, 6=4 sonu.
@@ -381,7 +384,7 @@ const iki=()=>{ /* 3. sınıf: iki basamaklı ÷ bir basamaklı */
 };
 function uc(){ /* sırayla: kalansız, kalanlı, ilk rakam küçük, bölümde sıfır, karışık */
   const son=kad()>5;
-  if(son&&no%5===4){const b=sec(IKI);return uzun(R(b*10,999),b)} /* 4. sınıf sonu: sınırlı iki basamaklıya bölme */
+  if(son&&no%5===4)return uzun(...sec(IKIB)); /* 4. sınıf sonu: iki basamaklıya bölme */
   for(;;){ /* 4 basamaklıda ilk rakam bölenden küçük: bölüm 3 basamak kalır, tahtaya sığar */
     const b=R(2,9),a=son?R(1000,b*1000-1):R(100,999),q=Math.floor(a/b),ilk=son||a/100>=b;
     if([a%b===0&&ilk,a%b>0&&ilk,son||a/100<b,String(q).includes("0"),true][no%5])return uzun(a,b);
@@ -418,13 +421,13 @@ function kur(){
     sag.innerHTML='';el('div','soru','Soru cümlesini sen seç',sag);soyle('Problemin soru cümlesini sen seç.');
     secenekler(sag,kar([dogru,`${h[0]} kaç yaşındadır?`,`${h[4]} ne renktir?`]),dogru,()=>{
       kart(sol,h,`${metin(h,s.a,s.b)} <span style="color:#fde047">${dogru}</span>`);
-      sag.innerHTML='';el('div','soru','Senin problemin hazır! 🌟<br><small>Yüksek sesle oku.</small>',sag);
-      const q=s.a/s.b,coz=()=>{if(r>2)return uzun(s.a,s.b,bitti,true);
+      sag.innerHTML='';el('div','soru','Senin problemin hazır! 🌟<br><small>Yüksek sesle oku.</small>',sag);window.cevapla=null;
+      const q=s.a/s.b,coz=()=>{if(r>2){uzun(s.a,s.b,bitti,true); /* tahta solu siler; problem küçük kartla kalır */
+          return el('div','kucuk',`${h[1]}${h[3]} ${metin(h,s.a,s.b)} <span style="color:#fde047">${dogru}</span>`,sol)}
         sag.innerHTML='';el('div','soru',dogru,sag);soyle(`${dogru} Cevabı yaz.`,false);sonParca=[dogru,'Cevabı yaz.'];if(konus)seslendir(...sonParca);
         tuslar(sag,q,()=>bitti(`${s.a} ÷ ${s.b} = ${q}`),"Her birine düşen, yani bölüm.")};
-      let basladi=false;const basla=()=>{if(basladi)return;basladi=true;coz()};
-      const d=dugme('Çözelim ▶',basla,'btn yes pop',sag);window.cevapla=()=>d;soyle('Senin problemin hazır. Yüksek sesle oku, sonra çöz.');
-      sonra(12000,basla); /* yüksek sesle okuma payı; düğme erken geçmek için */
+      soyle('Senin problemin hazır. Yüksek sesle oku, sonra çöz.');
+      sonra(12000,coz); /* yüksek sesle okuma süresi; sonra kendiliğinden çözüme */
     },'Bu soru sayılarla çözülebiliyor mu?');
   }
 }
