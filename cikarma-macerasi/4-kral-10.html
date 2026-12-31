@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kral 10</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+let kazanilan=JSON.parse(al('tac')||'[]');
+function tac(s){ /* 9 parça: 1+9 ... 9+1 */
+  const t=el('div','orta',null,s,'top:398px;font-size:26px');
+  el('div','',kazanilan.length===9?'👑 Taç tamamlandı!':'👑 Kral 10 tacı',t);
+  el('div','sira',dizi(9,i=>`<span style="width:66px;border-radius:14px;line-height:40px;font-size:22px;${kazanilan.includes(i+1)?'background:#eab308':'background:#ffffff22;color:#ffffff66'}">${i+1}+${9-i}</span>`).join(''),t,'gap:6px;margin-top:8px');
+}
+function soru(x,mod){ /* 0: 10'a kaç var (çerçeve), 1: 10 − x (çerçeve), 2: çerçevesiz */
+  const k=10-x;let kutu,h;
+  const goster=()=>{kutu.style.visibility='visible'};
+  const say=()=>{goster();h.slice(x).forEach((e,i)=>{e.textContent=i+1;e.classList.add('parla')})};
+  const cikar=()=>{goster();h.slice(0,x).forEach(e=>e.style.opacity=.3);h.forEach((e,i)=>{if(i<x)e.textContent='✖'})};
+  return {
+    x,
+    ciz(s){
+      el('div','orta',mod===0?`👑 ${x} + ▢ = 10`:`10 − ${x} = ?`,s,'top:24px;font-size:76px');
+      kutu=el('div','abs',null,s,'left:172px;top:150px;width:400px;display:grid;grid-template-columns:repeat(5,80px);border:5px solid #fde047;border-radius:14px;box-sizing:content-box');
+      h=dizi(10,i=>el('div','pop',(mod===1?i<10:i<x)?'🔵':'',kutu,'height:110px;line-height:106px;font-size:52px;text-align:center;border:2px solid #fde047;color:#fde047'));
+      if(mod===2)kutu.style.visibility='hidden';
+      tac(s)},
+    asamalar:[mod===0
+     ?{soz:`${nin(x)} 10'a kaçı var?`,cevap:k,ipucu:'Boş kutuları say.',destek:say,adim:[`Onluk çerçevede 10 kutu var.`,`${x} kutu dolu.`,[`Boş kutuları sayalım. ${k} tane.`,say]]}
+     :{soz:`10 eksi ${x} kaç eder?`,cevap:k,ipucu:mod===1?`10 pulun ${si(x)} gitsin. Kalanları say.`:`Kral 10'u düşün. ${nin(x)} arkadaşı kim?`,
+       destek:mod===1?cikar:say,
+       adim:mod===1?[`10 pul var.`,[`${x} tanesini çıkarıyoruz.`,cikar],`Geriye ${k} pul kaldı.`]
+                   :[[`Çerçeve geri geldi. ${x} kutu dolu.`,goster],[`${k} kutu boş.`,say],`${x} ve ${k} arkadaştır. Birlikte 10 eder.`]}],
+    sonuc:mod===0?`${x} artı ${k} eşittir 10.`:`10 eksi ${x} eşittir ${k}.`};
+}
+const h=(l,m)=>l.map(x=>soru(x,m));
+sayfa({no:4,kazan(q){if(!kazanilan.includes(q.x)){kazanilan.push(q.x);koy('tac',JSON.stringify(kazanilan))}
+   const s=$('#sol');s.lastChild.remove();tac(s)},
+ seviyeler:[
+ {ad:"10'a kaç var?",giris:"Kral 10 seni bekliyor. 10'a kaç var, bul.",n:6,karisik:true,havuz:h([9,8,7,6,5,4,3,2,1],0)},
+ {ad:'10 eksi',giris:'Şimdi 10 sayısından çıkar.',n:6,karisik:true,havuz:h([1,2,3,4,5,6,7,8,9],1)},
+ {ad:'Taç turu',giris:'Çerçeve yok. Dokuz parçayı topla, tacı tamamla.',karisik:true,havuz:h([1,2,3,4,5,6,7,8,9],2)}
+]});
+</script>
+</body>
+</html>

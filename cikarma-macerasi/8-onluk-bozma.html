@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Onluk Bozma</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+function soru([a,b],mod){ /* 0: model ve adım adım, 1: kâğıt yönlendirmeli, 2: yardımsız */
+  const k=a-b,a1=a%10,b1=b%10,a0=Math.floor(a/10),b0=Math.floor(b/10),y1=a1+10,y0=a0-1,r1=y1-b1,r0=y0-b0;let K,M,s;
+  const modelAc=()=>{if(!M)M=model(s,a)};
+  const boz=()=>{modelAc();M.boz();K.onDusur();K.onEkle()};
+  const son=()=>{boz();M.birSil(b1);M.onSil(b0);K.yaz(0,r1);K.yaz(1,r0)};
+  const yeter={soz:`${a1} birlikten ${b1} birlik çıkar mı?`,sec:['Evet','Hayır'],dogru:'Hayır',ipucu:`${a1}, ${den(b1)} küçük. Birlikler yetiyor mu?`,
+    adim:[`Elimizde ${a1} birlik var. ${b1} birlik istiyorlar. Yetmez.`],basla(){K.isik(0)}};
+  const bozS={soz:'Birler yetmiyor. Ne yapalım?',sec:['🔨 Onluk boz','🙃 Ters çıkar'],dogru:'🔨 Onluk boz',ipucu:'Sayıları ters çeviremeyiz. Bir onluğu kırarız.',
+    adim:['Bir onluk çubuğu kırarsak 10 birlik olur.'],sonrasi(){modelAc();M.boz()},bekle:1800};
+  const onS={soz:`Bir onluk bozduk. ${a0} onluktan kaç onluk kaldı?`,cevap:y0,ipucu:`${a0} onluktan 1 tanesi kırıldı.`,destek(){},
+    adim:[`${a0} onluk vardı, 1 tanesini kırdık.`,[`${y0} onluk kaldı. ${si(a0)} çiz, üstüne ${y0} yaz.`,()=>K.onDusur()]],sonrasi(){K.onDusur()}};
+  const birS={soz:`${a1} birliğe 10 birlik eklendi. Şimdi kaç birlik oldu?`,cevap:y1,ipucu:`10 ile ${a1} birliği birlikte say.`,destek(){},
+    adim:[`10 birlik ve ${a1} birlik.`,[`Birlikte ${y1} eder. Birlerin üstüne ${y1} yazarız.`,()=>K.onEkle()]],sonrasi(){K.onEkle()}};
+  const cB={soz:`Birleri çıkar. ${y1} eksi ${b1} kaç eder?`,baslik:`Birler: ${y1} − ${b1}`,cevap:r1,ipucu:`${den(y1)} ${b1} geri say.`,destek(){modelAc();M.boz();M.birSil(b1)},
+    adim:[[`${y1} birlikten ${b1} tanesini al.`,()=>{modelAc();M.boz();M.birSil(b1)}],`${r1} birlik kalır.`],basla(){K.isik(0)},sonrasi(){K.yaz(0,r1);if(M)M.birSil(b1)}};
+  const cO={soz:`Onları çıkar. ${y0} eksi ${b0} kaç eder?`,baslik:`Onlar: ${y0} − ${b0}`,cevap:r0,ipucu:'Kalan onluklardan çıkar. Kırdığını unutma.',destek(){modelAc();M.boz();M.onSil(b0)},
+    adim:[[`${y0} onluktan ${b0} onluk al.`,()=>{modelAc();M.boz();M.onSil(b0)}],`${r0} onluk kalır.`],basla(){K.isik(1)},sonrasi(){K.yaz(1,r0);K.isik();if(M)M.onSil(b0)}};
+  const tek={soz:`${a} eksi ${b} kaç eder? Gerekirse onluk boz.`,baslik:`${a} − ${b} = ?`,cevap:k,ipucu:'Birler yetmiyor. Bir onluk bozmayı unutma.',destek:boz,
+    adim:[[`${a1} birlikten ${b1} çıkmaz. Bir onluk bozalım.`,boz],`Birler: ${y1} eksi ${b1} eşittir ${r1}.`,[`Onlar: ${y0} eksi ${b0} eşittir ${r0}.`,son],`Sonuç ${k}.`],sonrasi:son};
+  return {
+    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:420);if(mod===0)modelAc()},
+    asamalar:mod===0?[yeter,bozS,birS,onS,cB,cO]:mod===1?[bozS,onS,birS,cB,cO]:[tek],
+    sonuc:`${a} eksi ${b} eşittir ${k}.`};
+}
+const h=(l,m)=>l.map(x=>soru(x,m));
+sayfa({no:8,seviyeler:[
+ {ad:'Çubuğu kır',giris:'Birler yetmezse bir onluk bozarız. 1 onluk 10 birliktir.',n:5,havuz:h([[22,5],[31,4],[23,15],[34,16],[42,18],[52,27],[45,29]],0)},
+ {ad:'Defterde boz',giris:'Şimdi defterde onluk bozalım.',n:5,havuz:h([[33,8],[41,16],[53,26],[62,38],[71,45],[84,57],[65,39]],1)},
+ {ad:'Yardımsız',giris:'Artık tek başına. Birlere dikkat et.',n:6,havuz:h([[24,7],[35,19],[46,28],[50,23],[63,47],[72,34],[81,55],[96,68]],2)}
+]});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zıp Zıp Geri</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+function dogru_([a,b],destekli){
+  const k=a-b,X=i=>52+i*64;let kutu,kurbaga,yapilan;
+  const cizgi=()=>{kutu.style.visibility='visible'};
+  const zipla=()=>{cizgi();if(yapilan)return;yapilan=1;
+    dizi(b,i=>sonra(i*600,()=>{kurbaga.style.left=X(a-i-1)-35+'px';el('div','abs pop',i+1,kutu,`left:${X(a-i-1)}px;top:216px;width:64px;height:40px;border-top:6px solid #fde047;border-radius:50% 50% 0 0;font-size:28px`);cal('say',i)}))};
+  return {
+    ciz(s){yapilan=0;
+      el('div','orta',`${a} − ${b} = ?`,s,'top:40px;font-size:96px');
+      kutu=el('div','abs',null,s,'inset:0');if(!destekli)kutu.style.visibility='hidden';
+      el('div','abs','',kutu,`left:${X(0)}px;top:340px;width:640px;height:8px;background:#fff;border-radius:4px`);
+      dizi(11,i=>el('div','abs',i,kutu,`left:${X(i)-28}px;top:350px;width:56px;font-size:36px;${i===a?'color:#fde047;font-size:52px':''}`));
+      kurbaga=el('div','abs','🐸',kutu,`left:${X(a)-35}px;top:262px;width:70px;font-size:56px;transition:left .45s cubic-bezier(.5,-.6,.5,1.6)`)},
+    asamalar:[{soz:b===0?`${a} eksi 0 kaç eder?`:a===b?`${a} eksi ${b} kaç eder?`:`${den(a)} ${b} geri say. Kaç olur?`,cevap:k,
+      ipucu:b===0?'Hiç geri gitme. Sayı aynı kalır.':a===b?'Hepsi giderse hiç kalmaz.':b===1?'Bir çıkarmak, bir önceki sayıyı söylemektir.':`Kurbağa ${den(a)} geriye ${b} kez zıplasın.`,
+      destek:cizgi,
+      adim:b===0?[[`Kurbağa ${a} sayısında. Sıfır kez zıplıyor, yani yerinde kalıyor.`,cizgi],`Sıfır çıkarınca sayı değişmez. Cevap ${a}.`]
+        :[[`Kurbağa ${a} sayısında duruyor.`,cizgi],[`Geriye ${b} kez zıplıyor. Say bakalım.`,zipla],[`Kurbağa ${k} sayısına geldi.`,zipla]]}],
+    sonuc:a===b?`${a} eksi ${b} eşittir 0. Bir sayı kendisinden çıkınca sıfır kalır.`:`${a} eksi ${b} eşittir ${k}.`};
+}
+const h=(l,d)=>l.map(x=>dogru_(x,d));
+sayfa({no:2,seviyeler:[
+ {ad:'Bir geri',giris:'Bir geri zıpla. Bir önceki sayıyı bul.',n:6,havuz:h([[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1]],true)},
+ {ad:'Geri say',giris:'Kurbağayla geriye say.',n:7,havuz:h([[4,2],[5,2],[6,2],[5,3],[7,2],[8,2],[7,3],[9,3],[10,2],[10,3]],true)},
+ {ad:'Sıfır sırrı',giris:'Sıfır çıkarmayı ve kendisinden çıkarmayı keşfet.',n:6,karisik:true,havuz:h([[3,0],[5,0],[8,0],[10,0],[2,2],[6,6],[9,9],[10,10]],true)},
+ {ad:'Çizgi saklandı',giris:'Sayı doğrusu saklandı. Aklından geri say.',n:7,karisik:true,havuz:h([[6,2],[7,1],[8,3],[9,2],[10,4],[5,4],[7,0],[4,4],[9,4],[8,2]],false)},
+ {ad:'Zihin ustası',giris:'Son tur. Hepsi karışık.',n:8,karisik:true,havuz:h([[9,5],[10,5],[8,4],[7,5],[10,6],[9,7],[8,6],[6,3],[10,9],[9,8],[7,7],[10,0]],false)}
+]});
+</script>
+</body>
+</html>

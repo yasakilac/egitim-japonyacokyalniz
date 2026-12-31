@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Problemler</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+const ISLEM=['➕ Toplama','➖ Çıkarma'];
+const DOGRU={kalan:'Giden varsa kalanı bulmak için çıkarırız.',fark:'Kaç fazla olduğunu bulmak için büyükten küçüğü çıkarırız.',eksik:'Kaç daha gerektiğini bulmak için hedeften elimizdekini çıkarırız.',topla:'Yeni gelenler varsa toplarız.'};
+/* problem: [simge, metin, soru, [[tür, x, y]], birim]  — iki adımlıda ikinci x null: önceki sonuç */
+function problem([simge,met,sorusu,adimlar,birim]){
+  let s,kelime,sonuc,hesap;
+  const tam=`${met} ${sorusu}`,sayilar=(tam.match(/\d+/g)||[]).length;
+  const isaretle=()=>kelime.forEach(e=>{if(/\d/.test(e.textContent))e.classList.add('parla')});
+  const asamalar=[{soz:tam,baslik:'Sayıları bul ve dokun',ipucu:'Rakam yazan yerlere dokun.',destek:isaretle,
+    adim:[['Problemdeki sayılar parlıyor. Onlara dokun.',isaretle]],
+    gir(sag,tamam,yanlis){let n=0;
+      kelime.forEach(e=>e.onclick=()=>{if(!/\d/.test(e.textContent))return yanlis(e);if(e.dataset.i)return;e.dataset.i=1;e.style.background='#eab308';e.classList.remove('parla');cal('say',n);if(++n===sayilar){kelime.forEach(e=>e.onclick=null);tamam()}});
+      window.cevapla=()=>kelime.find(e=>/\d/.test(e.textContent)&&!e.dataset.i)}}];
+  let onceki;
+  adimlar.forEach(([tur_,x,y],i)=>{
+    const X=x??onceki,top=tur_==='topla',z=top?X+y:X-y,iki=adimlar.length>1;onceki=z;
+    const islem=`${X} ${top?'+':'−'} ${y}`;
+    asamalar.push({soz:iki?(i?'Şimdi ikinci adım. Hangi işlemi yapacağız?':'Birinci adım. Hangi işlemi yapacağız?'):`${sorusu} Hangi işlemi yapacağız?`,sec:ISLEM,dogru:ISLEM[top?0:1],ipucu:DOGRU[tur_],adim:[DOGRU[tur_]]});
+    asamalar.push({soz:`${X} ${top?'artı':'eksi'} ${y} kaç eder?`,baslik:`${islem} = ?`,cevap:z,
+      ipucu:top?`${den(X)} başlayıp ${y} ileri say.`:'Büyük sayıdan küçük sayıyı çıkar. Gerekirse parmakla geri say.',
+      destek(){hesap.innerHTML=top?'':X<=20?dizi(X,j=>`<span style="opacity:${j<X-y?1:.25}">🔵</span>`).join(''):`${X} − ${y-y%10} − ${y%10}`},
+      adim:top?[`${X} sayısından başla.`,`${y} ileri say. ${z} olur.`]
+        :y>=10&&y%10?[`Önce onlukları çıkar. ${X} eksi ${y-y%10} eşittir ${X-y+y%10}.`,`Sonra birlikleri çıkar. ${X-y+y%10} eksi ${y%10} eşittir ${z}.`]
+        :[`${X} tane düşün. ${y} tanesini ayır.`,`Geriye ${z} kalır.`],
+      sonrasi(){sonuc.innerHTML+=`<div class="pop">${islem} = ${z}</div>`;hesap.innerHTML=''}});
+  });
+  return {
+    ciz(sol){s=sol;
+      el('div','orta',simge,s,'top:10px;font-size:80px');
+      const p=el('div','sira',null,s,'position:absolute;left:20px;right:20px;top:130px;gap:6px 4px;font-size:30px');
+      kelime=tam.split(' ').map(w=>el('span','',w,p,'padding:0 6px;border-radius:10px;cursor:pointer'));
+      hesap=el('div','orta','',s,'top:330px;left:30px;width:690px;font-size:24px;line-height:1.3');
+      sonuc=el('div','orta','',s,'top:400px;font-size:40px;color:#fde047;line-height:1.3')},
+    asamalar,
+    sonuc:`Problem çözüldü. Cevap ${onceki} ${birim}.`};
+}
+const h=l=>l.map(problem);
+sayfa({no:9,seviyeler:[
+ {ad:'Kaç kaldı?',giris:'Problemi dinle. Sayıları bul, işlemi seç, çöz.',n:5,havuz:h([
+  ['🎈','Eren\'in 7 balonu vardı. 3 balonu uçtu.','Kaç balonu kaldı?',[['kalan',7,3]],'balon'],
+  ['🍪','Tabakta 8 kurabiye vardı. 5 tanesi yendi.','Kaç kurabiye kaldı?',[['kalan',8,5]],'kurabiye'],
+  ['🐦','Ağaçta 9 kuş vardı. 4 kuş uçup gitti.','Kaç kuş kaldı?',[['kalan',9,4]],'kuş'],
+  ['🚌','Otobüste 10 yolcu vardı. 6 yolcu indi.','Kaç yolcu kaldı?',[['kalan',10,6]],'yolcu'],
+  ['🍓','Sepette 15 çilek vardı. 4 çilek yendi.','Kaç çilek kaldı?',[['kalan',15,4]],'çilek'],
+  ['🐟','Akvaryumda 18 balık vardı. 7 balık başka akvaryuma kondu.','Kaç balık kaldı?',[['kalan',18,7]],'balık']])},
+ {ad:'Kaç fazla, kaç eksik?',giris:'Şimdi iki şeyi karşılaştır.',n:5,havuz:h([
+  ['🍎🍐','Manavda 9 elma ve 5 armut var.','Elmalar armutlardan kaç fazla?',[['fark',9,5]],'fazla'],
+  ['🚗🚲','Sokakta 4 bisiklet ve 10 araba var.','Bisikletler arabalardan kaç eksik?',[['fark',10,4]],'eksik'],
+  ['📚','Ada 12 sayfa, Efe 8 sayfa kitap okudu.','Ada kaç sayfa fazla okudu?',[['fark',12,8]],'sayfa'],
+  ['🌸','Bahçede 16 papatya ve 11 gül var.','Papatyalar güllerden kaç fazla?',[['fark',16,11]],'fazla'],
+  ['⭐','Zeynep 14 yıldız, Mert 9 yıldız topladı.','Mert, Zeynep\'ten kaç eksik yıldız topladı?',[['fark',14,9]],'yıldız'],
+  ['🧸','Elif 17 yaşında, kardeşi 6 yaşında.','Elif kardeşinden kaç yaş büyük?',[['fark',17,6]],'yaş']])},
+ {ad:'Kaç daha gerek?',giris:'Eksik parçayı bul. Kaç tane daha gerekiyor?',n:5,havuz:h([
+  ['🥚','Kutuya 10 yumurta sığar. Kutuda 6 yumurta var.','Kaç yumurta daha sığar?',[['eksik',10,6]],'yumurta'],
+  ['🧩','10 parçalık yapbozun 3 parçası takıldı.','Kaç parça daha takılacak?',[['eksik',10,3]],'parça'],
+  ['💰','Eren 15 liralık top alacak. Cebinde 9 lirası var.','Kaç lira daha gerekir?',[['eksik',15,9]],'lira'],
+  ['🪑','Sınıfta 18 öğrenci ve 13 sandalye var.','Kaç sandalye daha gerekir?',[['eksik',18,13]],'sandalye'],
+  ['🌟','Ada 20 çıkartma biriktirmek istiyor. Şimdi 14 çıkartması var.','Kaç çıkartma daha gerekir?',[['eksik',20,14]],'çıkartma'],
+  ['📖','Efe\'nin kitabı 19 sayfa. 7 sayfa okudu.','Kaç sayfası kaldı?',[['eksik',19,7]],'sayfa']])},
+ {ad:'Büyük sayılar',giris:'Sayılar büyüdü. İstersen kâğıtta da çöz.',n:5,havuz:h([
+  ['📚','Kütüphanede 48 kitap vardı. 23 kitap ödünç verildi.','Kaç kitap kaldı?',[['kalan',48,23]],'kitap'],
+  ['🌰','Sincabın 67 fındığı vardı. 45 fındığı yedi.','Kaç fındığı kaldı?',[['kalan',67,45]],'fındık'],
+  ['🐑','Çiftlikte 39 koyun ve 15 keçi var.','Koyunlar keçilerden kaç fazla?',[['fark',39,15]],'fazla'],
+  ['🎫','Salonda 52 koltuk var. 27 koltuk dolu.','Kaç koltuk boş?',[['kalan',52,27]],'koltuk'],
+  ['🟡','Mert\'in 43 bilyesi vardı. 18 bilyesini kardeşine verdi.','Kaç bilyesi kaldı?',[['kalan',43,18]],'bilye'],
+  ['🌱','Okul 60 fidan dikecek. 36 fidan dikildi.','Kaç fidan daha dikilecek?',[['eksik',60,36]],'fidan']])},
+ {ad:'İki adımlı',giris:'Bu problemler iki adımlı. Sırayla çöz.',n:4,havuz:h([
+  ['🍬','Eren\'in 10 şekeri vardı. 3 tanesini yedi, 2 tanesini arkadaşına verdi.','Kaç şekeri kaldı?',[['kalan',10,3],['kalan',null,2]],'şeker'],
+  ['🚌','Otobüste 12 yolcu vardı. 5 yolcu indi, 4 yolcu bindi.','Otobüste kaç yolcu oldu?',[['kalan',12,5],['topla',null,4]],'yolcu'],
+  ['🎈','Ada\'nın 8 balonu vardı. Babası 6 balon daha aldı. Sonra 3 balon patladı.','Kaç balonu kaldı?',[['topla',8,6],['kalan',null,3]],'balon'],
+  ['🍎','Ağaçta 18 elma vardı. Sabah 6 elma, akşam 5 elma toplandı.','Ağaçta kaç elma kaldı?',[['kalan',18,6],['kalan',null,5]],'elma'],
+  ['💰','Efe\'nin 15 lirası vardı. 7 liraya kalem aldı. Sonra dedesi 5 lira verdi.','Şimdi kaç lirası var?',[['kalan',15,7],['topla',null,5]],'lira']])}
+]});
+</script>
+</body>
+</html>

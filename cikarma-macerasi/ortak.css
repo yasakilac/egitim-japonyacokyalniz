@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap');
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3a;font-family:'Baloo 2','Nunito',ui-rounded,system-ui,sans-serif;color:#fff;font-weight:800}
+button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 600px at 10% 5%,#0ea5e9aa,transparent 60%),radial-gradient(900px 700px at 95% 95%,#f59e0baa,transparent 60%),radial-gradient(700px 500px at 70% 10%,#10b98166,transparent 70%),linear-gradient(160deg,#0b3a5b,#134e6b 55%,#3b3a6b)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;touch-action:manipulation;overflow:hidden}
+.sp{position:absolute;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.8;transform:scale(1.2)}}
+.bal{position:absolute;top:100%;font-size:54px;opacity:.3;animation:uc linear infinite}
+@keyframes uc{to{transform:translateY(-1500px) rotate(12deg)}}
+.zone{position:absolute;border-radius:40px;background:linear-gradient(170deg,#ffffff26,#ffffff0c);border:3px solid #ffffff44;box-shadow:inset 0 0 40px #ffffff12,0 16px 40px #0006;overflow:hidden}
+#sol{left:30px;top:90px;width:750px;height:520px}
+#sag{left:800px;top:90px;width:450px;height:610px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#baykus{position:absolute;left:30px;top:618px;font-size:66px;line-height:90px;animation:sal 2.4s ease-in-out infinite}
+@keyframes sal{50%{transform:translateY(-8px) rotate(-6deg)}}
+#balon{position:absolute;left:125px;top:622px;width:655px;height:88px;border-radius:30px;background:#fff;color:#1e2a5a;font-size:21px;line-height:1.15;padding:4px 196px 4px 22px;display:flex;align-items:center;overflow:hidden}
+#kis{position:absolute;right:80px;top:14px;width:104px;height:60px;border-radius:22px;background:#35389b;font-size:23px}
+#oku{position:absolute;right:8px;top:14px;width:64px;height:60px;border-radius:22px;background:#35389b;font-size:30px}
+.ikon{position:absolute;top:14px;width:62px;height:52px;border-radius:16px;background:#ffffff22;font-size:28px;text-decoration:none;text-align:center;line-height:52px;padding:0}
+.ikon.kapali{opacity:.35}
+#xp{position:absolute;right:30px;top:16px;font-size:34px;color:#fde047;text-shadow:0 0 14px #f59e0b}
+#puan{position:absolute;right:150px;top:22px;font-size:26px;background:#ffffff22;border-radius:20px;padding:0 16px}
+#baslik{position:absolute;left:110px;top:14px;font-size:28px;line-height:52px;text-shadow:0 3px 0 #0006;white-space:nowrap}
+#dots{position:absolute;left:640px;top:28px;display:flex;gap:8px}
+.nk{width:24px;height:24px;border-radius:50%;background:#ffffff33;transition:.3s}
+.nk.ok{background:#fde047;box-shadow:0 0 16px #fde047}.nk.su{background:#fb7185;transform:scale(1.25)}
+.btn{border-radius:999px;padding:0 34px;min-height:78px;font-size:32px;background:var(--b,#a855f7);box-shadow:0 7px 0 var(--d,#6b21a8),0 14px 24px #0006}
+.btn:active,.pk:active,.opt:active{transform:translateY(5px)}
+.yes{--b:#22c55e;--d:#15803d}.kir{--b:#ef4444;--d:#991b1b}
+.opt{border-radius:26px;min-width:120px;min-height:96px;font-size:42px;padding:6px 18px;background:var(--b,#3b82f6);box-shadow:0 8px 0 var(--d,#1e40af),0 16px 24px #0007}
+.sira{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.tus{display:grid;grid-template-columns:repeat(3,120px);gap:12px}
+.pk{height:76px;border-radius:22px;font-size:46px;background:var(--b,#3b82f6);box-shadow:0 7px 0 var(--d,#1e40af),0 12px 18px #0007}
+#yaz{width:220px;height:92px;flex:none;border-radius:26px;background:#ffffff14;border:4px solid #fde047;font-size:66px;line-height:84px}
+.soru{font-size:34px;line-height:1.2;text-shadow:0 3px 0 #0006}
+.salla{animation:shake .45s!important}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.parla{animation:parla .6s ease-in-out infinite alternate!important}
+@keyframes parla{to{filter:brightness(1.35) drop-shadow(0 0 14px #fde047);transform:scale(1.07)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1) backwards}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:50}
+.st{position:absolute;font-size:44px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(240deg);opacity:0}}
+.abs{position:absolute;text-align:center}
+.orta{position:absolute;left:0;width:100%;text-align:center;text-shadow:0 4px 0 #0007}
+.kart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
+/* nesneler */
+.ns{position:absolute;width:78px;height:78px;font-size:60px;line-height:78px;text-align:center;background:none;padding:0;transition:transform 1.2s ease-in,opacity 1.2s,left .5s,top .5s}
+.ns.uctu{transform:translateY(-190px) rotate(25deg);opacity:0}
+.ns.yendi{transform:scale(.1) rotate(90deg);opacity:0}
+.ns.hayalet{transform:none;opacity:.22}
+.ns sup{position:absolute;right:0;bottom:-8px;font-size:26px;line-height:30px;width:30px;border-radius:50%;background:#fde047;color:#1e2a5a}
+@keyframes don{from{transform:rotate(-360deg) scale(.3)}}
+/* durak haritası */
+.durak{position:absolute;width:200px;font-size:23px;line-height:1.1;text-shadow:0 3px 4px #000a;text-align:center;text-decoration:none;color:#fff}
+.durak i{display:flex;align-items:center;justify-content:center;width:106px;height:106px;margin:0 auto 12px;border-radius:50%;font-style:normal;font-size:54px;background:radial-gradient(circle at 32% 26%,#fff8,var(--b) 40%,var(--d));box-shadow:0 10px 0 #0005,0 16px 26px #0007;position:relative}
+.durak b{position:absolute;right:-8px;top:-10px;font-size:34px}
+.durak small{font-size:18px;color:#ffffffcc}
+.durak.simdi i{box-shadow:0 0 0 8px #fde047,0 0 40px 14px #fde047}
+/* dikey ekran: kutular alt alta */
+.dik #stage{width:780px;height:1360px}
+.dik #sol{left:15px;top:100px}
+.dik #sag{left:15px;top:635px;width:750px;height:605px}
+.dik #baykus{left:15px;top:1256px}
+.dik #balon{left:105px;top:1256px;width:660px;height:92px}
+.dik #dots{left:0;width:100%;justify-content:center;top:71px}
+.dik #puan{right:130px}

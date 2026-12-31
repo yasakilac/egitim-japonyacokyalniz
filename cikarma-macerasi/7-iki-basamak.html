@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>İki Basamaklı</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+function soru([a,b],mod){ /* 0: model + kâğıt, 1: kâğıt (model yanlışta), 2: yalnız kâğıt, tek cevap */
+  const k=a-b,a1=a%10,b1=b%10,a0=Math.floor(a/10),b0=Math.floor(b/10),r1=a1-b1,r0=a0-b0;let K,M,s;
+  const modelAc=()=>{if(M)return;M=model(s,a)};
+  const bSil=()=>{modelAc();M.birSil(b1)},oSil=()=>{modelAc();M.onSil(b0)};
+  const adimB=[[`Önce birler. ${a1} birlikten ${b1} birlik çıkar.`,()=>{K.isik(0);bSil()}],[`${r1} birlik kalır.`,()=>K.yaz(0,r1)]];
+  const adimO=[[`Sonra onlar. ${a0} onluktan ${b0} onluk çıkar.`,()=>{K.isik(1);oSil()}],[`${r0} onluk kalır.`,()=>K.yaz(1,r0)]];
+  const birler={soz:`Birler basamağı. ${a1} eksi ${b1} kaç eder?`,baslik:`Birler: ${a1} − ${b1}`,cevap:r1,ipucu:'Yalnız birlik küplerine bak.',destek:bSil,adim:adimB,
+    basla(){K.isik(0)},sonrasi(){K.yaz(0,r1);if(M)M.birSil(b1)}};
+  const onlar={soz:`Onlar basamağı. ${a0} eksi ${b0} kaç eder?`,baslik:`Onlar: ${a0} − ${b0}`,cevap:r0,ipucu:'Yalnız onluk çubuklarına bak.',destek:oSil,adim:adimO,
+    basla(){K.isik(1)},sonrasi(){K.yaz(1,r0);K.isik();if(M)M.onSil(b0)}};
+  const bas={soz:'Alt alta çıkarmada hangi basamaktan başlarız?',sec:['Birler','Onlar'],dogru:'Birler',ipucu:'En sağdaki basamaktan başlarız.',adim:['Sağdaki basamak birlerdir. Hep birlerden başlarız.']};
+  const tek={soz:`${a} eksi ${b} kaç eder? Alt alta çöz.`,baslik:`${a} − ${b} = ?`,cevap:k,ipucu:'Önce birleri, sonra onları çıkar.',destek:modelAc,
+    adim:[...adimB,...adimO,`Sonuç ${k}.`],sonrasi(){K.yaz(0,k%10);K.yaz(1,Math.floor(k/10))}};
+  return {
+    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:420);if(mod===0)modelAc()},
+    asamalar:mod===0?[bas,birler,onlar]:mod===1?[birler,onlar]:[tek],
+    sonuc:`${a} eksi ${b} eşittir ${k}.`};
+}
+const h=(l,m)=>l.map(x=>soru(x,m));
+sayfa({no:7,seviyeler:[
+ {ad:'Onluk çubuklar',giris:'Yeşil çubuk bir onluk, turuncu küp bir birliktir. Önce birlerden başla.',n:5,havuz:h([[25,12],[34,21],[46,23],[38,15],[47,23],[56,31],[59,42]],0)},
+ {ad:'Defterde',giris:'Şimdi defterde çöz. Yine önce birler.',n:6,havuz:h([[36,14],[48,25],[57,34],[65,23],[69,47],[78,35],[84,52],[97,64]],1)},
+ {ad:'Kendi başına',giris:'Sonucu tek başına bul.',n:6,havuz:h([[45,21],[58,36],[67,40],[76,54],[89,67],[95,43],[88,28],[99,75]],2)}
+]});
+</script>
+</body>
+</html>

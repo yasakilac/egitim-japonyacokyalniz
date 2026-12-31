@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zar Farkı</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+const NOKTA=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function zar(ust,n,x,y,c){
+  const z=el('div','abs',null,ust,`left:${x}px;top:${y}px;width:170px;height:170px;border-radius:36px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);padding:14px;box-shadow:0 10px 0 #0005;animation:don .7s`);
+  dizi(9,i=>el('div','','',z,`margin:6px;border-radius:50%;${NOKTA[n].includes(i)?'background:'+c:''}`));
+}
+function soru([a,b],mod){ /* mod 0: dokunarak eşleştir, 1: yardımsız, 2: hızlı */
+  const k=Math.abs(a-b),m=Math.min(a,b),buyuk=Math.max(a,b);let s,u,n;
+  const X=i=>135+i*85;
+  const noktalar=()=>{if(u)return;n=0;
+    const sira=(t,y,c)=>dizi(t,i=>el('div','ns pop','',s,`left:${X(i)}px;top:${y}px;width:66px;height:66px;border-radius:50%;background:${c};border:4px solid #fff`));
+    const x=sira(a,280,'#ef4444'),z=sira(b,410,'#3b82f6');u=a>=b?x:z};
+  const esle=()=>{noktalar();if(n>=m)return;const i=n++;el('div','abs pop','',s,`left:${X(i)+30}px;top:346px;width:6px;height:64px;background:#fde047`);cal('say',i)};
+  const goster=()=>{noktalar();while(n<m)esle();u.slice(m).forEach((e,i)=>{e.classList.add('parla');e.innerHTML=i+1})};
+  const fark={soz:mod===0?'Eşi olmayan kaç nokta var?':`Zarlar ${a} ve ${b}. Aradaki fark kaç?`,cevap:k,
+    baslik:'Aradaki fark kaç?',
+    ipucu:'Noktaları eşleştir. Eşi olmayanları say.',destek:goster,
+    adim:[[`Bir zarda ${a}, ötekinde ${b} nokta var.`,noktalar],['Noktaları ikişer ikişer eşleştirelim.',()=>{noktalar();while(n<m)esle()}],[`Eşi olmayan ${k} nokta kaldı. Fark ${k}.`,goster]]};
+  return {
+    ciz(sol){s=sol;u=null;zar(s,a,135,50,'#ef4444');zar(s,b,440,50,'#3b82f6');if(mod===0)noktalar()},
+    asamalar:mod===0&&m>0?[{soz:`Zarlar ${a} ve ${b}. Parlayan noktalara dokunup eşleştir.`,ipucu:'Parlayan noktaya dokun.',adim:['Parlayan noktaya dokun.'],
+      gir(sag,dogru){const sec_=()=>{u.forEach(e=>e.classList.remove('parla'));if(n<m)u[n].classList.add('parla')};
+        u.forEach(e=>e.onclick=()=>{if(n>=m)return;esle();sec_();if(n===m)dogru()});sec_();window.cevapla=()=>u[n]}},fark]:[fark],
+    sonuc:`${buyuk} eksi ${m} eşittir ${k}. Fark ${k}.`};
+}
+const tum=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)tum.push([a,b]);
+sayfa({no:3,seviyeler:[
+ {ad:'Eşleştir',giris:'İki zar atılıyor. Noktaları eşleştir, fazlaları say.',n:6,puan:true,havuz:[[2,1],[1,3],[4,2],[3,4],[5,3],[2,5],[6,4],[3,6],[5,2],[6,2]].map(x=>soru(x,0))},
+ {ad:'Yardımsız',giris:'Şimdi eşleştirme yok. Farkı kendin bul.',n:7,puan:true,karisik:true,havuz:[[3,1],[2,4],[5,1],[6,3],[4,4],[1,6],[5,4],[2,6],[6,5],[4,1]].map(x=>soru(x,1))},
+ {ad:'Hızlı tur',giris:'Hızlı tur! Serini büyüt.',n:8,puan:true,karisik:true,havuz:tum.map(x=>soru(x,2))}
+]});
+</script>
+</body>
+</html>

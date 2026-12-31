@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Giden Gitti</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+/* somut çıkarma: sözle, − işareti yok */
+function giden([a,b],[simge,ad,fiil,cls,dative]){
+  let l;const k=a-b;
+  const sayKalan=()=>l.forEach((e,i)=>{if(i<k&&!e.querySelector('sup'))el('sup','',i+1,e)});
+  return {
+    ciz(s){l=nesneler(s,simge,a);setTimeout(()=>l.slice(k).forEach(e=>e.classList.add(cls)),1400)},
+    asamalar:[{soz:`${a} ${ad} vardı. ${b} tanesi ${fiil}. Kaç ${ad} kaldı?`,cevap:k,
+      ipucu:`Gidenleri sayma. Kalan ${dative} tek tek say.`,
+      destek(){l.slice(k).forEach(e=>{e.classList.add(cls,'hayalet')})},
+      adim:[[`Önce ${a} ${ad} vardı.`,()=>l.forEach(e=>e.classList.remove(cls,'hayalet'))],
+            [`Sonra ${b} tanesi ${fiil}.`,()=>l.slice(k).forEach(e=>e.classList.add(cls,'hayalet'))],
+            [`Kalanları sayalım. ${k} tane kaldı.`,sayKalan]]}],
+    sonuc:`${den(a)} ${b} gidince ${k} kalır.`};
+}
+const BALON=['🎈','balon','uçtu','uctu','balonları'],KUS=['🐦','kuş','uçtu','uctu','kuşları'],ELMA=['🍎','elma','yendi','yendi','elmaları'];
+function ayir([a,b],[s1,s2,butun,r1,r2]){
+  let l;const k=a-b,say=()=>l.slice(b).forEach((e,i)=>{if(!e.querySelector('sup'))el('sup','',i+1,e)});
+  return {
+    ciz(s){l=nesneler(s,'',a);l.forEach((e,i)=>e.innerHTML=i<b?s1:s2)},
+    asamalar:[{soz:`${a} ${butun} var. ${si(b)} ${r1}, gerisi ${r2}. Kaç tanesi ${r2}?`,cevap:k,
+      ipucu:`Bütünü ikiye ayır. Yalnız ${r2} olanları say.`,destek(){l.slice(0,b).forEach(e=>e.style.opacity=.3)},
+      adim:[`Hepsi ${a} tane.`,[`${b} tanesi ${r1}. Onları ayıralım.`,()=>l.slice(0,b).forEach(e=>e.style.opacity=.3)],[`Geriye ${k} tane ${r2} kaldı.`,say]]}],
+    sonuc:`${a} ${butun}. ${b} tanesi ${r1}, ${k} tanesi ${r2}.`};
+}
+const TOP=['🔴','🔵','top','kırmızı','mavi'],MEY=['🍓','🍌','meyve','çilek','muz'],HAY=['🐱','🐶','hayvan','kedi','köpek'];
+function kiyas([a,b],[s1,s2,ad1,ad2]){
+  const k=a-b;let u,al_,sv,n=0;
+  const X=i=>25+i*70;
+  const esle=()=>{if(n>=b)return;const i=n++;el('div','abs pop','',sv,`left:${X(i)+36}px;top:178px;width:6px;height:122px;background:#fde047;border-radius:3px`);cal('say',i)};
+  const hepsi=()=>{while(n<b)esle()};
+  const fazla=()=>{hepsi();u.slice(b).forEach((e,i)=>{e.classList.add('parla');if(!e.querySelector('sup'))el('sup','',i+1,e)})};
+  return {
+    ciz(s){sv=s;n=0;u=dizi(a,i=>el('div','ns pop',s1,s,`left:${X(i)}px;top:100px`));al_=dizi(b,i=>el('div','ns pop',s2,s,`left:${X(i)}px;top:300px`))},
+    asamalar:[
+      {soz:`${a} ${ad1} ve ${b} ${ad2} var. Üst sıraya dokunarak eşleştir.`,ipucu:'Üst sıradaki parlayanlara dokun.',adim:['Her birinin karşısına bir eş koyalım.'],
+       gir(sag,dogru){u.forEach((e,i)=>e.onclick=()=>{if(i>=b||n>=b)return;esle();if(n===b)dogru()});window.cevapla=()=>u[n]}},
+      {soz:`Eşi olmayanlara bak. ${ad1} sayısı, ${ad2} sayısından kaç fazla?`,cevap:k,ipucu:'Eşi olmayanları say.',destek:fazla,
+       adim:[['Eşi olanlar aynı sayıda.',hepsi],[`Eşi olmayan ${k} tane var. Fazla olan budur.`,fazla]]}],
+    sonuc:`${a}, ${den(b)} ${k} fazladır.`};
+}
+const CIFT=[['🐰','🥕','tavşan','havuç'],['🧒','🎩','çocuk','şapka'],['🐝','🌼','arı','çiçek']];
+const sira=(l,t)=>l.map((x,i)=>giden(x,t[i%t.length]));
+sayfa({no:1,seviyeler:[
+ {ad:'Uçan balonlar',giris:'Balonlar uçuyor. Kaç tane kaldığını bul.',n:6,havuz:[[2,1],[3,1],[3,2],[4,1],[4,2],[4,3],[5,1],[5,2],[5,3]].map(x=>giden(x,BALON))},
+ {ad:'Kuşlar ve elmalar',giris:'Şimdi sayılar büyüyor. On taneye kadar.',n:6,havuz:sira([[5,2],[6,1],[6,2],[7,2],[7,4],[8,3],[9,4],[9,6],[10,3],[10,7]],[KUS,ELMA])},
+ {ad:'Ayırma',giris:'Bir grubu ikiye ayırıyoruz.',n:5,havuz:[ayir([5,2],TOP),ayir([6,4],MEY),ayir([7,3],HAY),ayir([8,3],TOP),ayir([8,6],MEY),ayir([9,4],HAY),ayir([10,6],TOP)]},
+ {ad:'Kaç fazla?',giris:'İki sırayı eşleştir. Fazla olanı bul.',n:5,havuz:[[4,3],[5,3],[6,4],[6,3],[7,4],[8,5],[9,6],[10,7]].map((x,i)=>kiyas(x,CIFT[i%3]))}
+]});
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Çıkarma Macerası</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+const GIRIS='Çıkarma Macerasına hoş geldin Eren! Parlayan durağa dokun.';
+sayfa({seviyeler:[],sozler:[GIRIS],harita(){
+  zemin();
+  const d=innerHeight>innerWidth,biten=JSON.parse(al('biten')||'[]'),simdi=SAYFALAR.findIndex((_,i)=>!biten.includes(i+1));
+  const yer=d?dizi(9,i=>{const s=Math.floor(i/3),k=s===1?2-i%3:i%3;return[50+k*240,250+s*320]})
+             :[[30,190],[280,190],[530,190],[780,190],[1030,190],[900,450],[650,450],[400,450],[150,450]];
+  el('div','orta pop','Çıkarma Macerası',stage,'top:80px;font-size:62px');
+  el('div','',`<svg width="100%" height="100%"><path d="M${yer.map(([x,y])=>`${x+100} ${y+53}`).join('L')}" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="4 26" stroke-linecap="round" opacity=".6"/></svg>`,stage,'position:absolute;inset:0;pointer-events:none');
+  SAYFALAR.forEach((p,i)=>{const a=el('a','durak'+(i===simdi?' simdi':''),`<i style="${renk(i)}">${p[1]}${biten.includes(i+1)?'<b>⭐</b>':''}</i>${i+1}. ${p[2]}<br><small>${p[3]}</small>`,stage,`left:${yer[i][0]}px;top:${yer[i][1]}px`);a.href=p[0]+'.html';if(i===simdi)a.querySelector('i').classList.add('parla')});
+  const ik=(simge,acik,fn,x)=>dugme(simge,b=>b.classList.toggle('kapali',!fn()),'ikon'+(acik?'':' kapali'),stage,`left:${x}px`);
+  ik('🔊',sesAcik,()=>(sesAcik=!sesAcik,koy('ses',sesAcik?'1':'0'),sesAcik),30);
+  ik('🎵',muzik,()=>muzik=!muzik,104);
+  ik('🗣️',konus,()=>(konus=!konus,koy('konus',konus?'1':'0'),konus),178);
+  el('a','btn','← Ana sayfa',stage,'position:absolute;right:30px;bottom:14px;min-height:56px;line-height:56px;font-size:24px;text-decoration:none;color:#fff').href='../';
+  dugme('🦉 Dinle',()=>soyle(GIRIS),'btn',stage,'position:absolute;left:30px;bottom:14px');
+  soyle(GIRIS);
+}});
+let mi=0;setInterval(()=>{if(muzik&&sesAcik)try{nota([262,330,392,330,294,349,440,349][mi++%8],0,.5,'sine',.035)}catch(_){}},420);
+addEventListener('resize',()=>cfg.harita()); /* yön değişince durak yerleri */
+</script>
+</body>
+</html>

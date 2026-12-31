@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Defterde Çıkarma</title>
+<link rel="stylesheet" href="ortak.css">
+</head>
+<body>
+<div id="bg"></div><div id="stage"></div>
+<script src="ortak.js"></script>
+<script>
+"use strict";
+function soru([a,b],nokta){
+  const k=a-b,br=a%10-b,iki=a>9;let K,d,l;
+  const noktalar=()=>{if(l)return;d=el('div','abs',null,K.sol,'left:390px;top:90px;width:330px');
+    l=dizi(a%10,i=>el('span','pop','🔵',d,'display:inline-block;width:64px;font-size:48px;text-align:center;line-height:1.5'))};
+  const sil=()=>{noktalar();l.slice(br).forEach(e=>e.style.opacity=.25)};
+  const birler={soz:iki?`Birlerden başla. ${a%10} eksi ${b} kaç eder?`:`${a} eksi ${b} kaç eder? Sonucu çizginin altına yaz.`,cevap:br,
+    baslik:`${a%10} − ${b} = ?`,
+    ipucu:`${a%10} noktanın ${si(b)} gitsin. Kalanı say.`,destek:sil,
+    adim:[[`Yukarıdaki sayı ${a%10}. ${a%10} nokta koyalım.`,noktalar],[`Alttaki sayı ${b}. ${b} noktayı silelim.`,sil],`${br} nokta kaldı. Çizginin altına ${br} yazarız.`],
+    sonrasi(){K.yaz(0,br)},basla(){K.isik(0)}};
+  const onlar={soz:'Onlar basamağında altta sayı yok. 1 onluğu aşağıya indir. Kaç yazarız?',cevap:1,baslik:'Onlar basamağı',
+    ipucu:'Onluktan bir şey çıkmadı. Aynen aşağıya iner.',destek(){},adim:['Onlar basamağında yukarıda 1 var. Altta hiç sayı yok.','Bu yüzden 1 aynen aşağıya iner.'],
+    basla(){K.isik(1)},sonrasi(){K.yaz(1,1);K.isik()}};
+  return {
+    ciz(s){l=null;K=kagit(s,a,b,nokta||iki?30:200);K.sol=s;if(nokta)noktalar()},
+    asamalar:iki?[birler,onlar]:[birler],
+    sonuc:`${a} eksi ${b} eşittir ${k}.`};
+}
+const h=(l,n)=>l.map(x=>soru(x,n));
+sayfa({no:6,seviyeler:[
+ {ad:'Alt alta, noktalarla',giris:'Defterde sayılar alt alta yazılır. Çizginin altına sonucu yaz.',n:5,havuz:h([[4,2],[5,1],[6,3],[7,2],[8,5],[9,3],[9,7]],true)},
+ {ad:'Alt alta, noktasız',giris:'Şimdi noktalar yok.',n:6,havuz:h([[5,3],[6,5],[7,4],[7,7],[8,0],[8,6],[9,4],[9,2],[9,9]],false)},
+ {ad:'Onlu sayılar',giris:'Büyük sayılar geldi. Önce birler, sonra onlar.',n:6,havuz:h([[13,2],[15,3],[16,5],[17,4],[18,6],[19,7],[14,4],[19,2],[18,8]],false)}
+]});
+</script>
+</body>
+</html>
