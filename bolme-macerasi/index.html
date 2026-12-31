@@ -123,22 +123,27 @@ function seslendir(...p){
   sus();const t=p.shift();if(!t)return;
   calan=new Audio('ses/'+ozet(t)+'.mp3');calan.volume=DUZEY[duzey];calan.muted=!DUZEY[duzey];calan.onended=()=>seslendir(...p);calan.play().catch(()=>{});
 }
-const SAYILAR=[125,147,218,236,345,417,528,599],KUCUK=[24,36,45,52,63,78,84,96],BUYUK=[625,674,718,763,836,889,945,997]; /* problem sayıları sabit: kayıtları hazır */
+const SAYILAR=[125,147,218,236,345,417,528,599],DORT=[1248,1475,1836,2145,2316,2450,2718,2964],PROB={1:[12,15,16,18,20],2:[24,27,32,36,45],3:[36,48,52,63,75],4:[78,84,90,96,99],5:SAYILAR,6:DORT},IKI=[11,12,15]; /* problem sayıları ve iki basamaklı bölenler sabit: kayıtları hazır */
 
-/* ---------- modlar: Öğrenme (sabit) / Gelişme (3 hatasız soru → büyür, art arda 2 yanlış → geri) ---------- */
-let mod=al('mod')==='gelisme'?'gelisme':'ogrenme',hatali=false,dustu=false;
+/* ---------- sınıf (zorluk tavanı) ve modlar ----------
+   Basamak: 0=1. sınıf, 1=2, 2=2 sonu, 3=3, 4=3 sonu, 5=4, 6=4 sonu.
+   Öğrenme: durağın en basit basamağından sınıf tavanına, soru sırasıyla. Gelişme: 2. sınıftan başlar, 4 hatasız soru → yukarı, art arda 2 yanlış → aşağı. */
+const BASAMAK=['1. sınıf','2. sınıf','2. sınıf sonu','3. sınıf','3. sınıf sonu','4. sınıf','4. sınıf sonu'];
+const KADEME=[[0,4],[1,4],[3,4],[3,4],[5,6],[1,6],[1,6]]; /* durak başına [en alt, en üst] basamak (konunun sınıfı) */
+let mod=al('mod')==='gelisme'?'gelisme':'ogrenme',sinif=Math.min(4,Math.max(1,+al('sinif')||4)),hatali=false,dustu=false;
 const gel=()=>mod==='gelisme';
-const ARALIK=[
- ["2–4 kova, 5’e kadar","2–6 kova, 9’a kadar"],["5’e kadar","9’a kadar"],["Tekerleme açık","Ezberden"],
- ["2 basamaklı ÷ 2–5","3 basamaklı ÷ 2–5","3 basamaklı ÷ 2–9"],["3 basamaklı ÷ 2–5","3 basamaklı ÷ 2–9","4 basamaklı ÷ 2–9"],
- ["100’e kadar","600’e kadar","1000’e kadar"],["100’e kadar","600’e kadar","1000’e kadar"]
-];
-let sev=[];try{sev=JSON.parse(al('sev'))||[]}catch(_){}
+const tavan=()=>sinif===1?0:2*sinif-2;
+const ust=i=>Math.min(KADEME[i][1],tavan());
+const acikMi=i=>ust(i)>=KADEME[i][0];
+const alt=i=>gel()?Math.max(KADEME[i][0],Math.min(1,tavan())):KADEME[i][0];
+let sev=[];try{sev=JSON.parse(al('sev2'))||[]}catch(_){}
 const seri=[];
-const sv=()=>Math.max(0,Math.min(sev[durak]|0,ARALIK[durak].length-1));
-const sevKoy=v=>{sev[durak]=v;koy('sev',JSON.stringify(sev));seri[durak]=0;const r=$('#rozet');if(r)r.textContent=ARALIK[durak][v]};
+const sv=()=>Math.max(alt(durak),Math.min(sev[durak]??0,ust(durak)));
+const kad=()=>gel()?sv():KADEME[durak][0]+Math.round(Math.min(no,DURAK[durak][3]-1)*(ust(durak)-KADEME[durak][0])/(DURAK[durak][3]-1));
+const sevKoy=v=>{sev[durak]=v;koy('sev2',JSON.stringify(sev));seri[durak]=0;const r=$('#rozet');if(r)r.textContent=BASAMAK[v]};
 const modKoy=m=>{mod=m;koy('mod',m);seri.length=0};
-const sayilar=()=>gel()?[KUCUK,SAYILAR,BUYUK][sv()]:SAYILAR;
+const sinifKoy=n=>{sinif=n;koy('sinif',n);seri.length=0};
+const bolenler=(a,r)=>r<3?[2,3,4,5].filter(b=>a%b===0&&a/b<10):[3,4,5,6,7,8]; /* 2. sınıf: tablo içinde, kalansız */
 
 /* ---------- sahne ---------- */
 let yildiz=+(al('yildiz')||0),durak=0,no=0,tur=0,sonSoz='',sonParca=null,yanlisSay=0;
@@ -152,7 +157,7 @@ function yanlis(dug,ipucu){
   cal('yanlis');if(dug){dug.classList.remove('salla');void dug.offsetWidth;dug.classList.add('salla')}
   soyle('🤔 '+ipucu);
   hatali=true;seri[durak]=0;
-  if(gel()&&yanlisSay===1&&!dustu&&sv()>0){dustu=true;sevKoy(sv()-1)} /* bu ikinci art arda yanlış; soru aynı kalır, sonraki kolaylaşır */
+  if(gel()&&yanlisSay===1&&!dustu&&sv()>alt(durak)){dustu=true;sevKoy(sv()-1)} /* bu ikinci art arda yanlış; soru aynı kalır, sonraki kolaylaşır */
   if(++yanlisSay>=2&&window.cevapla){const d=window.cevapla();if(d)d.classList.add('parla')}
 }
 const ovgu=()=>sec(["Harika!","Süpersin!","Tam isabet!","Bravo!","Müthişsin!"]);
@@ -171,7 +176,7 @@ function oyunEkrani(){
   dugme('🗺️',harita,'ikon',stage,'left:30px');
   el('div','',`${d[0]} ${d[1]}`,stage).id='baslik';
   dugme(gel()?'🚀':'🌱',()=>{modKoy(gel()?'ogrenme':'gelisme');no<d[3]?d[4]():harita()},'ikon',stage,'left:780px').id='mod';
-  if(gel())el('div','',ARALIK[durak][sv()],stage).id='rozet';
+  if(gel())el('div','',BASAMAK[sv()],stage).id='rozet';
   const n=el('div','',null,stage);n.id='dots';for(let i=0;i<d[3];i++)el('div','nk'+(i<no?' ok':i===no?' su':''),'',n);
   el('div','zone',null,stage).id='sol';el('div','zone',null,stage).id='sag';
   el('div','','🦉',stage).id='baykus';
@@ -186,7 +191,7 @@ function bitti(yazi){
   let buyudu='';
   if(gel()){
     seri[durak]=hatali?0:(seri[durak]|0)+1;
-    if(seri[durak]>=3&&sv()<ARALIK[durak].length-1){sevKoy(sv()+1);buyudu=`🚀 Yeni seviye: ${ARALIK[durak][sv()]}`}
+    if(seri[durak]>=4&&sv()<ust(durak)){sevKoy(sv()+1);buyudu=`🚀 Yeni seviye: ${BASAMAK[sv()]}`}
   }
   cal(no<d[3]&&!buyudu?'dogru':'zafer');patla(400,330,no<d[3]&&!buyudu?18:50);
   const s=$('#sag');s.innerHTML='';
@@ -206,13 +211,16 @@ function harita(){
   sahne();sus();
   el('div','pop','Bölme Macerası',stage,'position:absolute;left:0;width:100%;text-align:center;top:60px;font-size:66px;text-shadow:0 6px 0 #0007');
   [['ogrenme','🌱 Öğrenme',760],['gelisme','🚀 Gelişme',950]].forEach(([m,ad,x])=>dugme(ad,()=>{modKoy(m);harita()},'ikon mod'+(mod===m?' secili':' kapali'),stage,`left:${x}px`));
+  el('div','','Sınıf',stage,'position:absolute;left:276px;top:14px;line-height:52px;font-size:22px');
+  [1,2,3,4].forEach(n=>dugme(n,()=>{sinifKoy(n);harita()},'ikon sinif'+(sinif===n?' secili':' kapali'),stage,`left:${272+n*68}px`));
   const ac_=(simge,acik,fn,x)=>dugme(simge,b=>b.classList.toggle('kapali',!fn()),'ikon'+(acik?'':' kapali'),stage,`left:${x}px`);
   ac_('🔊',sesAcik,()=>(sesAcik=!sesAcik,koy('ses',sesAcik?'1':'0'),sesAcik),30);
   ac_('🎵',muzik,()=>muzik=!muzik,104);
   ac_('🗣️',konus,()=>(konus=!konus,koy('konus',konus?'1':'0'),konus),178);
   const yer=[[60,460],[210,215],[390,460],[540,215],[710,460],[870,215],[1030,460]];
   el('div','','<svg width="1280" height="720"><path d="M160 516L310 271L490 516L640 271L810 516L970 271L1130 516" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="4 26" stroke-linecap="round" opacity=".6"/></svg>',stage,'position:absolute;left:0;top:0;pointer-events:none');
-  DURAK.forEach((d,i)=>dugme(`<i style="${renk(i)};animation-delay:-${i*.4}s">${d[0]}${bitenler.includes(i)?'<b>⭐</b>':''}</i>${i+1}. ${d[1]}<br><small>${d[2]}</small>`,()=>{durak=i;no=0;d[4]()},'durak',stage,`left:${yer[i][0]}px;top:${yer[i][1]}px`));
+  DURAK.forEach((d,i)=>{const k=dugme(`<i style="${renk(i)};animation-delay:-${i*.4}s">${d[0]}${bitenler.includes(i)?'<b>⭐</b>':''}</i>${i+1}. ${d[1]}<br><small>${acikMi(i)?d[2]:'🔒 '+BASAMAK[KADEME[i][0]]}</small>`,()=>{durak=i;no=0;d[4]()},'durak',stage,`left:${yer[i][0]}px;top:${yer[i][1]}px`);
+    if(!acikMi(i)){k.disabled=true;k.style.opacity=.35}}); /* sınıfın üstündeki durak kapalı */
 }
 
 /* sayı tuş takımı */
@@ -243,7 +251,7 @@ function misket(x,y,i,ust){return el('div','m','',ust,`left:${x}px;top:${y}px;--
 const kovaSVG=c=>`<svg viewBox="0 0 130 130" width="150" height="150"><path d="M30 44Q65 4 100 44" fill="none" stroke="#e5e7eb" stroke-width="5"/><path d="M16 46H114L101 118Q65 130 29 118Z" fill="${c}"/><path d="M16 46H114L110 66H20Z" fill="#fff" opacity=".3"/><ellipse cx="65" cy="46" rx="49" ry="9" fill="#00000066" stroke="#fff" stroke-width="3"/></svg>`;
 function paylas(){
   const {sol,sag}=oyunEkrani();
-  const b=gel()?R(2,sv()?6:4):no<2?2+no:R(3,4),q=gel()?R(2,sv()?9:5):R(2,no<3?4:5),kal=no>2?R(1,b-1):0,a=b*q+kal;
+  const r=kad(),[bm,qm]=[[2,5],[3,5],[5,5],[5,9],[6,9]][r],b=R(2,bm),q=R(2,qm),kal=r>2?R(r>3?1:0,b-1):0,a=b*q+kal;
   const yigin=[...Array(a)].map((_,i)=>misket(40+(i%14)*48+(Math.floor(i/14)%2)*20,30+Math.floor(i/14)*48,i,sol));
   const w=Math.min(180,750/b),o=w/180,kova=[],say=Array(b).fill(0),x=i=>(750-b*w)/2+i*w+15*o; /* 5-6 kova sığsın diye küçülür */
   el('div','soru',`<b>${a}</b> misketi<br><b>${b}</b> kovaya eşit paylaştır`,sag);
@@ -273,7 +281,7 @@ function paylas(){
 }
 /* ---------- 2: çarpım anahtarı ---------- */
 function anahtar(){
-  const {sol,sag}=oyunEkrani(),m=gel()?(sv()?9:5):(no<3?5:9),b=R(2,m),q=R(2,m),a=b*q;
+  const {sol,sag}=oyunEkrani(),[bm,qm]={1:[5,5],2:[5,9],3:[9,5],4:[9,9]}[kad()],b=R(2,bm),q=R(2,qm),a=b*q;
   el('div','',`${a} ÷ ${b} = ?`,sol,'position:absolute;top:6px;width:100%;text-align:center;font-size:66px');
   for(let r=0;r<b;r++){
     el('div','pop','',sol,`position:absolute;left:${375-q*22-8}px;top:${116+r*43}px;width:${q*44+12}px;height:42px;border-radius:21px;background:#ffffff1c;animation-delay:${r*.12}s`);
@@ -293,7 +301,7 @@ function tren(){
   /* lokomotif sağda: 1. vagon ona en yakın */
   const vagon=OP.map((o,i)=>el('div','vagon',`${i+1}`,t,`left:${482-i*156}px`));
   const teker=el('div','soru','<span style="color:#fde047">B</span>ir <span style="color:#fde047">Ç</span>ocuk <span style="color:#fde047">Ç</span>ikolata <span style="color:#fde047">İ</span>ster 🍫<br><small>Böl · Çarp · Çıkar · İndir</small>',sol,'position:absolute;top:50px;width:100%;text-align:center');
-  if(gel()?sv()>0:no>1)sonra(3000,()=>teker.style.visibility='hidden'); /* son turlarda ezberden */
+  if(kad()>3)sonra(3000,()=>teker.style.visibility='hidden'); /* son turlarda ezberden */
   el('div','soru','Vagonları sırayla tak!',sag);
   const dug=[];
   kar([0,1,2,3]).forEach(i=>dug[i]=dugme(`${OP[i][1]} ${OP[i][0]}`,b=>{
@@ -330,7 +338,7 @@ function tahta(sol,a,b){
   const is=el('div','islemler',null,sol),ad=OP.map(o=>el('span','',`${o[1]} ${o[0]}`,is));
   const X=i=>130+i*60,L=String(a).length;
   const yaz=(v,i,y,c_,ust)=>String(v).split('').reverse().forEach((c,j)=>el('div','hane pop',c,ust,`left:${X(i-j)}px;top:${y}px;color:${c_}`));
-  yaz(a,L-1,86,'#fde68a',sol);yaz(b,0,86,'#67e8f9',el('div','',null,sol,'position:absolute;left:340px;top:0'));
+  yaz(a,L-1,86,'#fde68a',sol);yaz(b,String(b).length-1,86,'#67e8f9',el('div','',null,sol,'position:absolute;left:340px;top:0'));
   el('div','cizgi','',sol,'left:420px;top:86px;width:6px;height:200px');el('div','cizgi','',sol,'left:426px;top:160px;width:290px;height:6px');
   el('div','et','BÖLÜNEN',sol,'left:135px;top:56px');el('div','et','BÖLEN',sol,'left:470px;top:56px');el('div','et','BÖLÜM',sol,'left:470px;top:240px');
   const bolumYeri=el('div','',null,sol,'position:absolute;left:340px;top:0');
@@ -368,12 +376,15 @@ function uzun(a,b,son,ayniEkran){
     },'Tekerleme: Bir Çocuk Çikolata İster.');
   })();
 }
-const iki=()=>{const L=gel()?sv():0,b=R(2,L>1?9:5);uzun(L?R(100,999):R(b*11,99),b)};
+const iki=()=>{ /* 3. sınıf: iki basamaklı ÷ bir basamaklı */
+  if(kad()>3){const b=R(2,9);uzun(R(Math.max(20,b*10),99),b)}else{const b=R(2,5);uzun(R(b*11,99),b)}
+};
 function uc(){ /* sırayla: kalansız, kalanlı, ilk rakam küçük, bölümde sıfır, karışık */
-  const L=gel()?sv():1;
+  const son=kad()>5;
+  if(son&&no%5===4){const b=sec(IKI);return uzun(R(b*10,999),b)} /* 4. sınıf sonu: sınırlı iki basamaklıya bölme */
   for(;;){ /* 4 basamaklıda ilk rakam bölenden küçük: bölüm 3 basamak kalır, tahtaya sığar */
-    const b=R(2,L?9:5),a=L>1?R(1000,b*1000-1):R(100,999),q=Math.floor(a/b),ilk=L>1||a/100>=b;
-    if([a%b===0&&ilk,a%b>0&&ilk,L>1||a/100<b,String(q).includes("0"),true][no%5])return uzun(a,b);
+    const b=R(2,9),a=son?R(1000,b*1000-1):R(100,999),q=Math.floor(a/b),ilk=son||a/100>=b;
+    if([a%b===0&&ilk,a%b>0&&ilk,son||a/100<b,String(q).includes("0"),true][no%5])return uzun(a,b);
   }
 }
 /* ---------- problemler ---------- */
@@ -383,30 +394,35 @@ const HIKAYE=[
 const metin=(h,a,b)=>`${h[0]}, ${a} tane ${h[2]} topladı. Bunları ${b} ${h[5]} eşit olarak paylaştırdı.`;
 const kart=(sol,h,yazi)=>{sol.innerHTML='';el('div','hikaye pop',`<big>${h[1]}${h[3]}</big><div>${yazi}</div>`,sol)};
 function problem(){
-  const {sol,sag}=oyunEkrani(),h=HIKAYE[no%5],b=R(3,8),a=sec(sayilar()),q=Math.floor(a/b),r=a%b,kalanSor=no%2===1&&r>0;
+  const {sol,sag}=oyunEkrani(),h=HIKAYE[no%5],k=kad(),a=sec(PROB[k]),b=sec(bolenler(a,k)),q=Math.floor(a/b),r=a%b,kalanSor=no%2===1&&r>0;
   const soru=kalanSor?`Artan kaç ${h[2]} vardır?`:`Her ${h[5]} kaç ${h[2]} düşer?`,p=`${metin(h,a,b)}<br><span style="color:#fde047">${soru}</span>`;
   kart(sol,h,p);el('div','soru','Hangi işlemi yapmalıyız?',sag);soyle(`${metin(h,a,b)} ${soru}`,false);sonParca=[metin(h,a,b),soru];if(konus)seslendir(...sonParca);
-  secenekler(sag,["➕ Toplama","➖ Çıkarma","✖️ Çarpma","➗ Bölme"],"➗ Bölme",()=>uzun(a,b,()=>{
+  const cevap=()=>{
     kart(sol,h,p);sag.innerHTML='';el('div','soru','Problemin cevabı hangisi?',sag);soyle(`${soru} Cevabı yaz.`,false);sonParca=[soru,'Cevabı yaz.'];if(konus)seslendir(...sonParca);
     tuslar(sag,kalanSor?r:q,()=>bitti(`Problem çözüldü! 🕵️<br>Cevap: ${kalanSor?r:q}`),kalanSor?"Artan, yani kalan.":"Her birine düşen, yani bölüm.");
-  },true),'“Eşit olarak paylaştırdı” ne demek?');
+  };
+  /* 2. sınıfta uzun bölme tahtası yok: çarpım tablosundan doğrudan cevap */
+  secenekler(sag,["➕ Toplama","➖ Çıkarma","✖️ Çarpma","➗ Bölme"],"➗ Bölme",()=>k<3?cevap():uzun(a,b,cevap,true),'“Eşit olarak paylaştırdı” ne demek?');
 }
 function kur(){
-  const {sol,sag}=oyunEkrani(),s={};
+  const {sol,sag}=oyunEkrani(),s={},r=kad();
   const taslak=()=>{sol.innerHTML='';el('div','hikaye',`<big>${s.h?s.h[1]+s.h[3]:'✍️'}</big><div>${s.h?s.h[0]:'▢'}, ${s.a||'▢'} tane ${s.h?s.h[2]:'▢'} topladı.<br>Bunları ${s.b||'▢'} ${s.h?s.h[5]:'▢'} eşit olarak paylaştırdı.</div>`,sol)};
   const sor=(baslik,liste,cls,fn)=>{sag.innerHTML='';el('div','soru',baslik,sag);soyle(baslik);
     const k=el('div','sira',null,sag);let ilk;liste.forEach(([y,v],i)=>{const d=dugme(y,()=>{fn(v);},cls,k,renk(i));ilk=ilk||d});window.cevapla=()=>ilk};
   taslak();
   sor('Kahramanını seç',HIKAYE.map(h=>[`${h[1]} ${h[0]} · ${h[3]} ${h[2]}`,h]),'opt yazi',h=>{s.h=h;taslak();
-  sor('Kaç tane olsun?',kar([...sayilar()]).slice(0,3).map(v=>[v,v]),'opt',a=>{s.a=a;taslak();
-  sor(`Kaç ${h[4]} olsun?`,[3,4,5,6,7,8].map(v=>[v,v]),'opt',b=>{s.b=b;taslak();soruSec()})})});
+  sor('Kaç tane olsun?',kar([...PROB[r]]).slice(0,3).map(v=>[v,v]),'opt',a=>{s.a=a;taslak();
+  sor(`Kaç ${h[4]} olsun?`,bolenler(a,r).map(v=>[v,v]),'opt',b=>{s.b=b;taslak();soruSec()})})});
   function soruSec(){
     const h=s.h,dogru=`Her ${h[5]} kaç ${h[2]} düşer?`;
     sag.innerHTML='';el('div','soru','Soru cümlesini sen seç',sag);soyle('Problemin soru cümlesini sen seç.');
     secenekler(sag,kar([dogru,`${h[0]} kaç yaşındadır?`,`${h[4]} ne renktir?`]),dogru,()=>{
       kart(sol,h,`${metin(h,s.a,s.b)} <span style="color:#fde047">${dogru}</span>`);
       sag.innerHTML='';el('div','soru','Senin problemin hazır! 🌟<br><small>Yüksek sesle oku.</small>',sag);
-      let basladi=false;const basla=()=>{if(basladi)return;basladi=true;uzun(s.a,s.b,bitti,true)};
+      const q=s.a/s.b,coz=()=>{if(r>2)return uzun(s.a,s.b,bitti,true);
+        sag.innerHTML='';el('div','soru',dogru,sag);soyle(`${dogru} Cevabı yaz.`,false);sonParca=[dogru,'Cevabı yaz.'];if(konus)seslendir(...sonParca);
+        tuslar(sag,q,()=>bitti(`${s.a} ÷ ${s.b} = ${q}`),"Her birine düşen, yani bölüm.")};
+      let basladi=false;const basla=()=>{if(basladi)return;basladi=true;coz()};
       const d=dugme('Çözelim ▶',basla,'btn yes pop',sag);window.cevapla=()=>d;soyle('Senin problemin hazır. Yüksek sesle oku, sonra çöz.');
       sonra(12000,basla); /* yüksek sesle okuma payı; düğme erken geçmek için */
     },'Bu soru sayılarla çözülebiliyor mu?');
