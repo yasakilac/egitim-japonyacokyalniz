@@ -132,12 +132,12 @@ function secenekler(s,liste,dogru,fn,yanlis){
 
 /* ---------- soru akışı ---------- */
 /* kendiliğinden ilerle: en az min ms bekle, ses sürüyorsa bitmesini bekle (en çok max ms) */
-function gecis(min,max,fn){let t=0;(function b(){sonra(100,()=>{t+=100;
+function gecis(min,max,fn){const t0=Date.now();(function b(){sonra(100,()=>{const t=Date.now()-t0;
   const caliyor=calan&&!calan.ended&&!calan.paused||window.speechSynthesis&&speechSynthesis.speaking;
   if(t>=min&&(!caliyor||t>=max))fn();else b()})})()}
 function soruGoster(){
   ekran();const s=cfg.seviyeler[sev],q=s.liste[no],sol=$('#sol'),sag=$('#sag');
-  let k=0,hatasiz=true;
+  let k=0,hatasiz=true,kilit=false; /* kilit: 2. yanlıştan adımlar açılana kadar giriş yok */
   if(q.ciz)q.ciz(sol);
   (function asama(){
     const a=q.asamalar[k];yanlisSay=0;window.cevapla=null;sag.innerHTML='';
@@ -145,7 +145,7 @@ function soruGoster(){
     if(a.basla)a.basla(sol);
     let bitti=false;
     const dogru=()=>{
-      if(bitti)return;bitti=true;window.cevapla=null;cal('dogru');
+      if(bitti||kilit)return;bitti=true;window.cevapla=null;cal('dogru');
       if(a.sonrasi)a.sonrasi(sol);
       if(++k<q.asamalar.length){sag.innerHTML='';el('div','soru pop','✅',sag,'font-size:90px');sonra(a.bekle||900,asama)}
       else soruBitti(q,hatasiz);
@@ -158,14 +158,14 @@ function soruGoster(){
       else tuslar(sag,a.cevap,dogru,yanlis);
     };
     function yanlis(dug){
-      if(bitti)return;
+      if(bitti||kilit)return;
       cal('yanlis');hatasiz=false;seri=0;yanlisSay++;
       if(dug){dug.classList.remove('salla');void dug.offsetWidth;dug.classList.add('salla')}
       if(yanlisSay===1){if(a.destek)a.destek(sol);soyle(a.ipucu)}
-      else sonra(400,adimAdim);
+      else{kilit=true;sonra(400,adimAdim)}
     }
     function adimAdim(){ /* 2. yanlış: her adımı göster, sonra cevabı parlat */
-      let i=0;if(a.destek)a.destek(sol);
+      let i=0;kilit=false;if(a.destek)a.destek(sol);
       (function adim(){
         const x=a.adim[i];sag.innerHTML='';
         el('div','soru pop',metin(x),sag);if(Array.isArray(x))x[1](sol);
@@ -222,7 +222,7 @@ function sayfaBitti(){
   el('div','pop','🏆',k,'font-size:150px;line-height:1.2');
   el('div','soru','Aferin Eren!',k,'font-size:72px;color:#fde047');
   const d=el('div','sira',null,k);let ilk;
-  if(sonraki)ilk=dugme(`Sıradaki: ${sonraki[1]} ${sonraki[2]} ▶`,()=>location.href=sonraki[0]+'.html','btn yes',d);
+  if(sonraki)ilk=dugme(`${sonraki[1]} ${sonraki[2]}`,()=>location.href=sonraki[0]+'.html','btn yes',d);
   const h=dugme('Harita 🗺️',()=>location.href='index.html','btn',d);
   window.cevapla=()=>ilk||h;
   patla(60);soyle(BITTI);
