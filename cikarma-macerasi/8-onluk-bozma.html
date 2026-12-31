@@ -31,7 +31,7 @@ function soru([a,b],mod){ /* 0: model ve adım adım, 1: kâğıt yönlendirmeli
   const tek={soz:`${a} eksi ${b} kaç eder? Gerekirse onluk boz.`,baslik:`${a} − ${b} = ?`,cevap:k,ipucu:'Birler yetmiyor. Bir onluk bozmayı unutma.',destek:boz,
     adim:[[`${a1} birlikten ${b1} çıkmaz. Bir onluk bozalım.`,boz],`Birler: ${y1} eksi ${b1} eşittir ${r1}.`,[`Onlar: ${y0} eksi ${b0} eşittir ${r0}.`,son],`Sonuç ${k}.`],sonrasi:son};
   return {
-    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:420);if(mod===0)modelAc()},
+    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:408);if(mod===0)modelAc()},
     asamalar:mod===0?[yeter,bozS,birS,onS,cB,cO]:mod===1?[bozS,onS,birS,cB,cO]:[tek],
     sonuc:`${a} eksi ${b} eşittir ${k}.`};
 }

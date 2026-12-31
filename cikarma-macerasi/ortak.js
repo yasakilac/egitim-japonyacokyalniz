@@ -131,6 +131,10 @@ function secenekler(s,liste,dogru,fn,yanlis){
 }
 
 /* ---------- soru akışı ---------- */
+/* kendiliğinden ilerle: en az min ms bekle, ses sürüyorsa bitmesini bekle (en çok max ms) */
+function gecis(min,max,fn){let t=0;(function b(){sonra(100,()=>{t+=100;
+  const caliyor=calan&&!calan.ended&&!calan.paused||window.speechSynthesis&&speechSynthesis.speaking;
+  if(t>=min&&(!caliyor||t>=max))fn();else b()})})()}
 function soruGoster(){
   ekran();const s=cfg.seviyeler[sev],q=s.liste[no],sol=$('#sol'),sag=$('#sag');
   let k=0,hatasiz=true;
@@ -154,6 +158,7 @@ function soruGoster(){
       else tuslar(sag,a.cevap,dogru,yanlis);
     };
     function yanlis(dug){
+      if(bitti)return;
       cal('yanlis');hatasiz=false;seri=0;yanlisSay++;
       if(dug){dug.classList.remove('salla');void dug.offsetWidth;dug.classList.add('salla')}
       if(yanlisSay===1){if(a.destek)a.destek(sol);soyle(a.ipucu)}
@@ -184,19 +189,19 @@ function soruBitti(q,hatasiz){
   patla(hatasiz?22:10);
   const sag=$('#sag'),o=sec(OVGU);sag.innerHTML='';
   el('div','soru pop',`${o} ⭐`,sag,'font-size:48px');el('div','soru',q.sonuc,sag);
-  const b=dugme(no<s.liste.length?'Sıradaki ▶':'Bitir ▶',()=>{
+  window.cevapla=null;soyle(o); /* düğme yok: girişler kalktı, kısa kutlama, sonra kendiliğinden */
+  gecis(1200,2000,()=>{
     if(no<s.liste.length)return soruGoster();
     sev++;no=0;
-    if(sev<cfg.seviyeler.length){koy('sev'+cfg.no,sev);seviyeKarti(sev%2===0)}else sayfaBitti();
-  },'btn yes pop',sag);
-  window.cevapla=()=>b;soyle(q.sonuc,o);
+    if(sev<cfg.seviyeler.length){koy('sev'+cfg.no,sev);seviyeKarti(true,sev%2===0)}else sayfaBitti();
+  });
 }
 function havuzSec(s){ /* havuzdan n soru; sıra korunur (kolaydan zora), karisik ise karışır */
   const i=kar(s.havuz.map((_,i)=>i)).slice(0,s.n||s.havuz.length);
   if(!s.karisik)i.sort((a,b)=>a-b);
   return i.map(j=>s.havuz[j]);
 }
-function seviyeKarti(mola){
+function seviyeKarti(oto,mola){ /* oto: seviye arası (düğmesiz); ilk açılışta Başla gerekir (tarayıcı sesi) */
   zemin();const s=cfg.seviyeler[sev],p=SAYFALAR[cfg.no-1];
   s.liste=havuzSec(s);seri=0;
   el('a','ikon','🗺️',stage,'left:30px;color:#fff').href='index.html';
@@ -204,9 +209,9 @@ function seviyeKarti(mola){
   el('div','pop',p[1],k,'font-size:130px;line-height:1.2');
   el('div','soru',`${p[2]}<br><small>${sev+1}. seviye: ${s.ad}</small>`,k,'font-size:54px');
   if(mola)el('div','soru','🤸 '+MOLA,k,'font-size:28px;max-width:700px;color:#fde047');
-  const b=dugme('Başla ▶',soruGoster,'btn yes pop',k);window.cevapla=()=>b;
-  /* ilk açılışta tarayıcı sesi engelleyebilir; Başla'dan sonra serbest */
-  const g=()=>{soyle(s.giris,mola?MOLA:undefined)};g();
+  if(!oto){const b=dugme('Başla ▶',soruGoster,'btn yes pop',k);window.cevapla=()=>b}
+  soyle(s.giris,mola?MOLA:undefined);
+  if(oto)gecis(2500,mola?9000:4500,soruGoster);
 }
 function sayfaBitti(){
   const b_=JSON.parse(al('biten')||'[]');
@@ -221,6 +226,7 @@ function sayfaBitti(){
   const h=dugme('Harita 🗺️',()=>location.href='index.html','btn',d);
   window.cevapla=()=>ilk||h;
   patla(60);soyle(BITTI);
+  if(sonraki)gecis(5000,7000,()=>location.href=sonraki[0]+'.html');
 }
 function sayfa(c){
   cfg=c;if(!VAR){globalThis.CFG=c;return}
@@ -238,7 +244,7 @@ function nesneler(ust,simge,n,y=150,sutun=5){
 }
 /* kareli defterde alt alta çıkarma */
 function kagit(ust,a,b,sol_=200){
-  const k=el('div','abs',null,ust,`left:${sol_}px;top:30px;width:340px;height:450px;border-radius:18px;color:#1e2a5a;box-shadow:0 12px 30px #0007;background:#fffef7 repeating-linear-gradient(#0000 0 44px,#93c5fd88 44px 45px);overflow:hidden`);
+  const k=el('div','abs',null,ust,`left:${sol_}px;top:30px;width:330px;height:450px;border-radius:18px;color:#1e2a5a;box-shadow:0 12px 30px #0007;background:#fffef7 repeating-linear-gradient(#0000 0 44px,#93c5fd88 44px 45px);overflow:hidden`);
   el('div','abs','',k,'inset:0;background:repeating-linear-gradient(90deg,#0000 0 44px,#93c5fd88 44px 45px)');
   const X=[215,120],yaz=(v,x,y,c='#1e2a5a',boy=72)=>el('div','abs pop',v,k,`left:${x}px;top:${y}px;width:90px;font-size:${boy}px;line-height:90px;color:${c}`);
   const sutun=[1,0].map(c=>el('div','abs','',k,`left:${X[c]}px;top:20px;width:90px;height:400px;border-radius:20px`));
@@ -257,10 +263,10 @@ function kagit(ust,a,b,sol_=200){
 /* onluk çubuk + birlik küp modeli */
 function model(ust,a){
   const kup=(x,y,c)=>el('div','abs pop','',ust,`left:${x}px;top:${y}px;width:26px;height:26px;border-radius:5px;background:${c};border:2px solid #fff;transition:opacity .6s,transform .6s`);
-  const on=dizi(Math.floor(a/10),i=>el('div','abs pop','',ust,`left:${20+i*34}px;top:100px;width:28px;height:262px;border-radius:7px;border:2px solid #fff;background:repeating-linear-gradient(#22c55e 0 23px,#fff 23px 26px);transition:opacity .6s,transform .8s`));
-  const birY=i=>[360+Math.floor(i/10)*34,100+(i%10)*26];
+  const on=dizi(Math.floor(a/10),i=>el('div','abs pop','',ust,`left:${20+i*32}px;top:100px;width:28px;height:262px;border-radius:7px;border:2px solid #fff;background:repeating-linear-gradient(#22c55e 0 23px,#fff 23px 26px);transition:opacity .6s,transform .8s`));
+  const birY=i=>[345+Math.floor(i/10)*34,100+(i%10)*26];
   const bir=dizi(a%10,i=>kup(...birY(i),'#f59e0b'));
-  el('div','abs','onluk',ust,'left:20px;top:58px;font-size:28px');el('div','abs','birlik',ust,'left:350px;top:58px;font-size:28px');
+  el('div','abs','onluk',ust,'left:20px;top:58px;font-size:28px');el('div','abs','birlik',ust,'left:338px;top:58px;font-size:28px');
   const sil=e=>{e.style.opacity=.15;e.style.transform='scale(.8)'};
   let boz=false;
   return {

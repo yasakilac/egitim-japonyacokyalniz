@@ -25,39 +25,50 @@ function giden([a,b],[simge,ad,fiil,cls,dative]){
             [`Kalanları sayalım. ${k} tane kaldı.`,sayKalan]]}],
     sonuc:`${den(a)} ${b} gidince ${k} kalır.`};
 }
+/* seviye 3-4: sıra numarası nesnenin dışında, grup toplamı büyük yazılır */
+const yaz=(s,t,x,y,boy=28,c='#fff',w=78)=>el('div','abs',t,s,`left:${x}px;top:${y}px;width:${w}px;font-size:${boy}px;line-height:${boy+4}px;color:${c}`);
 const BALON=['🎈','balon','uçtu','uctu','balonları'],KUS=['🐦','kuş','uçtu','uctu','kuşları'],ELMA=['🍎','elma','yendi','yendi','elmaları'];
 function ayir([a,b],[s1,s2,butun,r1,r2]){
-  let l;const k=a-b,say=()=>l.slice(b).forEach((e,i)=>{if(!e.querySelector('sup'))el('sup','',i+1,e)});
+  let l,soru_;const k=a-b,say=()=>l.slice(b).forEach((e,i)=>{if(!e.querySelector('sup'))el('sup','',i+1,e)});
   return {
-    ciz(s){l=nesneler(s,'',a);l.forEach((e,i)=>e.innerHTML=i<b?s1:s2)},
-    asamalar:[{soz:`${a} ${butun} var. ${si(b)} ${r1}, gerisi ${r2}. Kaç tanesi ${r2}?`,cevap:k,
+    ciz(s){l=nesneler(s,'',a);l.forEach((e,i)=>{e.innerHTML=i<b?s1:s2;yaz(s,i+1,parseFloat(e.style.left),parseFloat(e.style.top)-30)});
+      yaz(s,a,650,170,84,'#fde047',90);yaz(s,'hepsi',650,265,26,'#fde047',90);
+      yaz(s,`${s1} ${r1}: ${b}`,60,400,40,'#fff',300);soru_=yaz(s,`${s2} ${r2}: ?`,390,400,40,'#fff',300)},
+    asamalar:[{sonrasi(){soru_.textContent=`${s2} ${r2}: ${k}`},soz:`${a} ${butun} var. ${si(b)} ${r1}, gerisi ${r2}. Kaç tanesi ${r2}?`,cevap:k,
       ipucu:`Bütünü ikiye ayır. Yalnız ${r2} olanları say.`,destek(){l.slice(0,b).forEach(e=>e.style.opacity=.3)},
       adim:[`Hepsi ${a} tane.`,[`${b} tanesi ${r1}. Onları ayıralım.`,()=>l.slice(0,b).forEach(e=>e.style.opacity=.3)],[`Geriye ${k} tane ${r2} kaldı.`,say]]}],
     sonuc:`${a} ${butun}. ${b} tanesi ${r1}, ${k} tanesi ${r2}.`};
 }
 const TOP=['🔴','🔵','top','kırmızı','mavi'],MEY=['🍓','🍌','meyve','çilek','muz'],HAY=['🐱','🐶','hayvan','kedi','köpek'];
-function kiyas([a,b],[s1,s2,ad1,ad2]){
-  const k=a-b;let u,al_,sv,n=0;
-  const X=i=>25+i*70;
-  const esle=()=>{if(n>=b)return;const i=n++;el('div','abs pop','',sv,`left:${X(i)+36}px;top:178px;width:6px;height:122px;background:#fde047;border-radius:3px`);cal('say',i)};
+/* eşleştirme: üstteki nesne alttaki eşinin üstüne/önüne gider. dx, dy, boy: eşin boyuna oranla */
+function kiyas([a,b],[s1,s2,ad1,ad2,dx,dy,boy]){
+  const k=a-b,sp=Math.min(104,620/a),S=Math.min(84,sp+8),X=i=>10+i*sp;let u,n=0;
+  const esle=()=>{if(n>=b)return;const i=n++,e=u[i];e.classList.remove('pop','parla');e.style.transition='left .6s,top .6s,transform .6s';
+    e.style.left=X(i)+dx*S+'px';e.style.top=300+dy*S+'px';e.style.transform=`scale(${boy*S/60})`;e.style.zIndex=2;cal('say',i)};
   const hepsi=()=>{while(n<b)esle()};
-  const fazla=()=>{hepsi();u.slice(b).forEach((e,i)=>{e.classList.add('parla');if(!e.querySelector('sup'))el('sup','',i+1,e)})};
+  const acik=()=>{hepsi();u.slice(b).forEach(e=>e.classList.add('parla'))};
+  const fazla=()=>{acik();u.slice(b).forEach((e,i)=>{if(!e.querySelector('sup'))el('sup','',i+1,e)})};
   return {
-    ciz(s){sv=s;n=0;u=dizi(a,i=>el('div','ns pop',s1,s,`left:${X(i)}px;top:100px`));al_=dizi(b,i=>el('div','ns pop',s2,s,`left:${X(i)}px;top:300px`))},
+    ciz(s){n=0;const nesne=(t,i,y)=>el('div','ns pop',t,s,`left:${X(i)}px;top:${y}px`);
+      dizi(b,i=>nesne(s2,i,300).style.fontSize=S+'px');u=dizi(a,i=>nesne(s1,i,100));
+      dizi(a,i=>yaz(s,i+1,X(i),62));dizi(b,i=>yaz(s,i+1,X(i),390));
+      yaz(s,a,654,90,84,'#fde047',86);yaz(s,ad1,648,180,26,'#fde047',96);yaz(s,b,654,290,84,'#fde047',86);yaz(s,ad2,648,380,26,'#fde047',96)},
     asamalar:[
-      {soz:`${a} ${ad1} ve ${b} ${ad2} var. Üst sıraya dokunarak eşleştir.`,ipucu:'Üst sıradaki parlayanlara dokun.',adim:['Her birinin karşısına bir eş koyalım.'],
-       gir(sag,dogru){u.forEach((e,i)=>e.onclick=()=>{if(i>=b||n>=b)return;esle();if(n===b)dogru()});window.cevapla=()=>u[n]}},
+      {soz:`${a} ${ad1} ve ${b} ${ad2} var. Üst sıraya dokunarak eşleştir.`,ipucu:'Üst sıradaki parlayanlara dokun.',adim:['Her birine bir eş verelim.'],sonrasi:acik,bekle:1500,
+       gir(sag,dogru){const sira=()=>{if(n<b)u[n].classList.add('parla')};
+        u.forEach((e,i)=>e.onclick=()=>{if(i>=b||n>=b)return;while(n<=i)esle();sira();if(n===b)dogru()});sira();window.cevapla=()=>u[n]}},
       {soz:`Eşi olmayanlara bak. ${ad1} sayısı, ${ad2} sayısından kaç fazla?`,cevap:k,ipucu:'Eşi olmayanları say.',destek:fazla,
        adim:[['Eşi olanlar aynı sayıda.',hepsi],[`Eşi olmayan ${k} tane var. Fazla olan budur.`,fazla]]}],
     sonuc:`${a}, ${den(b)} ${k} fazladır.`};
 }
-const CIFT=[['🐰','🥕','tavşan','havuç'],['🧒','🎩','çocuk','şapka'],['🐝','🌼','arı','çiçek']];
+const CIFT=[['🎩','🧍','şapka','çocuk',0,-.5,.5],['🥕','🐇','havuç','tavşan',-.34,.2,.55],['🦴','🐕','kemik','köpek',-.34,.14,.55],
+  ['🧀','🐁','peynir','fare',-.36,.2,.5],['🍯','🐻','bal','ayı',-.22,.3,.55]];
 const sira=(l,t)=>l.map((x,i)=>giden(x,t[i%t.length]));
 sayfa({no:1,seviyeler:[
  {ad:'Uçan balonlar',giris:'Balonlar uçuyor. Kaç tane kaldığını bul.',n:6,havuz:[[2,1],[3,1],[3,2],[4,1],[4,2],[4,3],[5,1],[5,2],[5,3]].map(x=>giden(x,BALON))},
  {ad:'Kuşlar ve elmalar',giris:'Şimdi sayılar büyüyor. On taneye kadar.',n:6,havuz:sira([[5,2],[6,1],[6,2],[7,2],[7,4],[8,3],[9,4],[9,6],[10,3],[10,7]],[KUS,ELMA])},
  {ad:'Ayırma',giris:'Bir grubu ikiye ayırıyoruz.',n:5,havuz:[ayir([5,2],TOP),ayir([6,4],MEY),ayir([7,3],HAY),ayir([8,3],TOP),ayir([8,6],MEY),ayir([9,4],HAY),ayir([10,6],TOP)]},
- {ad:'Kaç fazla?',giris:'İki sırayı eşleştir. Fazla olanı bul.',n:5,havuz:[[4,3],[5,3],[6,4],[6,3],[7,4],[8,5],[9,6],[10,7]].map((x,i)=>kiyas(x,CIFT[i%3]))}
+ {ad:'Kaç fazla?',giris:'İki sırayı eşleştir. Fazla olanı bul.',n:5,havuz:[[4,3],[5,3],[6,4],[6,3],[7,4],[8,5],[9,6],[10,7]].map((x,i)=>kiyas(x,CIFT[i%5]))}
 ]});
 </script>
 </body>

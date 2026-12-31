@@ -21,8 +21,8 @@ function soru([a,b],mod){ /* mod 0: dokunarak eşleştir, 1: yardımsız, 2: hı
   const X=i=>135+i*85;
   const noktalar=()=>{if(u)return;n=0;
     const sira=(t,y,c)=>dizi(t,i=>el('div','ns pop','',s,`left:${X(i)}px;top:${y}px;width:66px;height:66px;border-radius:50%;background:${c};border:4px solid #fff`));
-    const x=sira(a,280,'#ef4444'),z=sira(b,410,'#3b82f6');u=a>=b?x:z};
-  const esle=()=>{noktalar();if(n>=m)return;const i=n++;el('div','abs pop','',s,`left:${X(i)+30}px;top:346px;width:6px;height:64px;background:#fde047`);cal('say',i)};
+    u=sira(buyuk,270,a>=b?'#ef4444':'#3b82f6');sira(m,412,a>=b?'#3b82f6':'#ef4444')}; /* çok olan üstte */
+  const esle=()=>{noktalar();if(n>=m)return;const i=n++;const e=u[i];e.classList.remove('pop','parla');e.style.transition='top .6s';e.style.top='386px';e.style.zIndex=2;cal('say',i)};
   const goster=()=>{noktalar();while(n<m)esle();u.slice(m).forEach((e,i)=>{e.classList.add('parla');e.innerHTML=i+1})};
   const fark={soz:mod===0?'Eşi olmayan kaç nokta var?':`Zarlar ${a} ve ${b}. Aradaki fark kaç?`,cevap:k,
     baslik:'Aradaki fark kaç?',

@@ -25,7 +25,7 @@ function soru([a,b],mod){ /* 0: model + kâğıt, 1: kâğıt (model yanlışta)
   const tek={soz:`${a} eksi ${b} kaç eder? Alt alta çöz.`,baslik:`${a} − ${b} = ?`,cevap:k,ipucu:'Önce birleri, sonra onları çıkar.',destek:modelAc,
     adim:[...adimB,...adimO,`Sonuç ${k}.`],sonrasi(){K.yaz(0,k%10);K.yaz(1,Math.floor(k/10))}};
   return {
-    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:420);if(mod===0)modelAc()},
+    ciz(sol){s=sol;M=null;K=kagit(s,a,b,mod===2?200:408);if(mod===0)modelAc()},
     asamalar:mod===0?[bas,birler,onlar]:mod===1?[birler,onlar]:[tek],
     sonuc:`${a} eksi ${b} eşittir ${k}.`};
 }
