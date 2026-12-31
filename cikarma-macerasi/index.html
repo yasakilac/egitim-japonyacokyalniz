@@ -25,6 +25,7 @@ sayfa({seviyeler:[],sozler:[GIRIS],harita(){
   ik('🎵',muzik,()=>muzik=!muzik,104);
   ik('🗣️',konus,()=>(konus=!konus,koy('konus',konus?'1':'0'),konus),178);
   el('a','btn','← Ana sayfa',stage,'position:absolute;right:30px;bottom:14px;min-height:56px;line-height:56px;font-size:24px;text-decoration:none;color:#fff').href='../';
+  secim(stage,()=>cfg.harita(),d?'':'yan',d?'position:absolute;left:0;width:100%;top:1110px':'position:absolute;left:0;width:100%;bottom:18px');
   dugme('🦉 Dinle',()=>soyle(GIRIS),'btn',stage,'position:absolute;left:30px;bottom:14px');
   soyle(GIRIS);
 }});

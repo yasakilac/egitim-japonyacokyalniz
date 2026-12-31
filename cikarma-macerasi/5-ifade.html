@@ -20,7 +20,7 @@ function kur([a,b],simge,hikaye){
   return {
     ciz(s){
       if(hikaye){el('div','orta pop',`<div style="font-size:90px">${simge}</div>${hikaye}`,s,'top:30px;font-size:34px;padding:0 30px');l=null}
-      else{const d=el('div','abs',null,s,'left:60px;top:50px;width:630px');l=resim(d,a,b,simge,80)}
+      else{const d=el('div','abs',null,s,'left:60px;top:50px;width:630px');l=resim(d,a,b,simge,a>10?48:80)}
       const r=el('div','sira',null,s,'position:absolute;left:0;width:100%;top:340px;gap:10px;font-size:70px;line-height:100px');
       yuva=[0,1,2].map(i=>{if(i)el('span','',i===1?'−':'=',r);return el('button','',' ',r,'width:110px;height:100px;border-radius:22px;background:#ffffff14;border:4px dashed #fde047;font-size:64px')});
       yaz=el('div','sira','<span style="width:130px">eksilen</span><span style="width:170px">çıkan</span><span style="width:110px">fark</span>',s,'position:absolute;left:0;width:100%;top:450px;font-size:26px;color:#fde047;visibility:hidden')},
@@ -31,11 +31,12 @@ function kur([a,b],simge,hikaye){
       gir(sag,tamam,yanlis){
         const v=[null,null,null],ciz=()=>yuva.forEach((y,i)=>y.textContent=v[i]??' ');ciz();
         const g=el('div','sira',null,sag,'width:420px;gap:12px');
-        const kart=dizi(11,n=>dugme(n,()=>{
+        const cok=a>10,kart=dizi(cok?21:11,n=>dugme(n,()=>{
           const i=v.indexOf(null);if(i<0)return;v[i]=n;ciz();
           if(v.includes(null))return;
           if(v.every((x,i)=>x===dogru[i]))tamam();else{v.fill(null);setTimeout(ciz,500);yanlis(sag)}
-        },'opt',g,renk(n)+';min-width:92px;min-height:80px'));
+        },'opt',g,renk(n)+(cok?';min-width:72px;min-height:60px;font-size:30px;padding:0':';min-width:92px;min-height:80px')));
+        if(cok)g.style.gap='10px';
         yuva.forEach((y,i)=>y.onclick=()=>{v[i]=null;ciz()});
         window.cevapla=()=>kart[dogru[v.indexOf(null)]??0]}}],
     sonuc:`${a} eksi ${b} eşittir ${k}.`};
@@ -48,7 +49,7 @@ function esle([a,b],simge,yanlislar){
       ipucu:`Toplam ${a} resim olmalı, ${b} tanesi çarpılı.`,adim:[`Önce hepsini say. ${a} tane olmalı.`,`Sonra çarpılıları say. ${b} tane olmalı.`],
       gir(sag,tamam,yanlis){let hedef;kar(liste).forEach((p,i)=>{
         const d=dugme('',()=>p===liste[0]?tamam():yanlis(d),'opt',sag,renk(i)+';width:100%;max-width:420px;min-height:130px');
-        resim(d,p[0],p[1],simge,p[0]>8?24:32);if(p===liste[0])hedef=d;else d.dataset.yanlis=1});window.cevapla=()=>hedef}}],
+        resim(d,p[0],p[1],simge,p[0]>16?18:p[0]>8?24:32);if(p===liste[0])hedef=d;else d.dataset.yanlis=1});window.cevapla=()=>hedef}}],
     sonuc:`${a} eksi ${b} eşittir ${a-b}.`};
 }
 const AD={eksilen:'Eksilen, kendisinden çıkarılan sayıdır.',çıkan:'Çıkan, eksilenden alınan sayıdır.',fark:'Fark, geriye kalan sayıdır.'};
@@ -62,7 +63,15 @@ function terim([a,b],t){
       adim:['Baştaki sayı eksilen, ortadaki çıkan, sondaki farktır.',[`Burada ${t} ${v[t]} sayısıdır.`,parla]]}],
     sonuc:`${t[0].toUpperCase()+t.slice(1)} ${v[t]}.`};
 }
-sayfa({no:5,seviyeler:[
+const HIKAYE=[['🐸',(a,b)=>`Gölde ${a} kurbağa vardı. ${b} kurbağa zıplayıp gitti.`],['🚗',(a,b)=>`Otoparkta ${a} araba vardı. ${b} araba çıktı.`],
+  ['🍬',(a,b)=>`Eren ${a} şekerden ${b} tanesini arkadaşına verdi.`],['🐦',(a,b)=>`Dalda ${a} kuş vardı. ${b} kuş uçtu.`],
+  ['🎈',(a,b)=>`${a} balondan ${b} tanesi patladı.`],['🥚',(a,b)=>`Sepette ${a} yumurta vardı. ${b} yumurta kullanıldı.`]];
+const cift=(M,alt=3)=>{const a=R(M>10?M-8:alt,M);return[a,R(1,a-1)]};
+const GEL=[M=>kur(cift(M),sec(['🍎','🍓','🎈','🍪','🐠','⭐','🌸'])),
+ M=>{const [a,b]=cift(M,5),[s,m]=sec(HIKAYE);return kur([a,b],s,m(a,b))},
+ M=>{const a=R(M>10?M-8:4,M),b=R(2,a-2);return esle([a,b],sec(['🍎','🎈','🍪','🐠','⭐','🌸']),[[a,b+1],[a+2,b]])},
+ M=>terim(cift(M,4),sec(['eksilen','çıkan','fark']))];
+sayfa({no:5,sayi:[10, 15, 20],seviyeler:[...[
  {ad:'Resimden işlem',giris:'Resme bak, sayı kartlarıyla işlemi kur.',n:5,havuz:[[5,2,'🍎'],[6,1,'🍓'],[7,3,'🎈'],[8,2,'🍪'],[8,5,'🐠'],[9,4,'⭐'],[10,3,'🌸']].map(([a,b,s])=>kur([a,b],s))},
  {ad:'Hikâyeden işlem',giris:'Hikâyeyi dinle, işlemi kur.',n:5,havuz:[
    kur([6,2],'🐸','Gölde 6 kurbağa vardı. 2 kurbağa zıplayıp gitti.'),kur([7,4],'🚗','Otoparkta 7 araba vardı. 4 araba çıktı.'),
@@ -72,7 +81,7 @@ sayfa({no:5,seviyeler:[
    esle([5,2],'🍎',[[5,3],[7,2]]),esle([7,3],'🎈',[[7,4],[3,1]]),esle([8,2],'🍪',[[6,2],[8,3]]),esle([6,4],'🐠',[[6,2],[10,4]]),esle([9,5],'⭐',[[9,4],[5,4]]),esle([10,6],'🌸',[[10,4],[6,4]])]},
  {ad:'Eksilen, çıkan, fark',giris:'Sayıların adlarını öğren. Eksilen, çıkan ve fark.',n:6,havuz:[
    terim([7,3],'eksilen'),terim([8,5],'çıkan'),terim([9,2],'fark'),terim([6,4],'eksilen'),terim([10,3],'çıkan'),terim([8,2],'fark'),terim([9,4],'çıkan')]}
-]});
+].map((s,i)=>({...s,s:[].includes(i)?2:1,gel:GEL[i]}))]});
 </script>
 </body>
 </html>

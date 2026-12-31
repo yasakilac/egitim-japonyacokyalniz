@@ -32,7 +32,7 @@ function ayir([a,b],[s1,s2,butun,r1,r2]){
   let l,soru_;const k=a-b,say=()=>l.slice(b).forEach((e,i)=>{if(!e.querySelector('sup'))el('sup','',i+1,e)});
   return {
     ciz(s){l=nesneler(s,'',a);l.forEach((e,i)=>{e.innerHTML=i<b?s1:s2;yaz(s,i+1,parseFloat(e.style.left),parseFloat(e.style.top)-30)});
-      yaz(s,a,650,170,84,'#fde047',90);yaz(s,'hepsi',650,265,26,'#fde047',90);
+      if(a>10)yaz(s,`hepsi: ${a}`,172,36,44,'#fde047',400);else{yaz(s,a,650,170,84,'#fde047',90);yaz(s,'hepsi',650,265,26,'#fde047',90)}
       yaz(s,`${s1} ${r1}: ${b}`,60,400,40,'#fff',300);soru_=yaz(s,`${s2} ${r2}: ?`,390,400,40,'#fff',300)},
     asamalar:[{sonrasi(){soru_.textContent=`${s2} ${r2}: ${k}`},soz:`${a} ${butun} var. ${si(b)} ${r1}, gerisi ${r2}. Kaç tanesi ${r2}?`,cevap:k,
       ipucu:`Bütünü ikiye ayır. Yalnız ${r2} olanları say.`,destek(){l.slice(0,b).forEach(e=>e.style.opacity=.3)},
@@ -65,12 +65,15 @@ function kiyas([a,b],[s1,s2,ad1,ad2,dx,dy,boy]){
 const CIFT=[['🎩','🧍','şapka','çocuk',0,-.72,.4],['🥕','🐇','havuç','tavşan',-.34,.2,.55],['🦴','🐕','kemik','köpek',-.34,.14,.55],
   ['🧀','🐁','peynir','fare',-.36,.2,.5],['🍯','🐻','bal','ayı',-.22,.3,.55]];
 const sira=(l,t)=>l.map((x,i)=>giden(x,t[i%t.length]));
-sayfa({no:1,seviyeler:[
+const cift=M=>{const a=R(M>10?M-6:3,M);return[a,R(1,a-1)]};
+const ikili=M=>{const n=Math.min(M,14),a=R(n-5,n);return[a,R(Math.max(2,a-6),a-1)]};
+const GEL=[M=>giden(cift(M),BALON),M=>giden(cift(M),sec([KUS,ELMA])),M=>ayir(cift(Math.max(M,10)),sec([TOP,MEY,HAY])),M=>kiyas(ikili(M),sec(CIFT))];
+sayfa({no:1,sayi:[10, 15, 20],seviyeler:[...[
  {ad:'Uçan balonlar',giris:'Balonlar uçuyor. Kaç tane kaldığını bul.',n:6,havuz:[[2,1],[3,1],[3,2],[4,1],[4,2],[4,3],[5,1],[5,2],[5,3]].map(x=>giden(x,BALON))},
  {ad:'Kuşlar ve elmalar',giris:'Şimdi sayılar büyüyor. On taneye kadar.',n:6,havuz:sira([[5,2],[6,1],[6,2],[7,2],[7,4],[8,3],[9,4],[9,6],[10,3],[10,7]],[KUS,ELMA])},
  {ad:'Ayırma',giris:'Bir grubu ikiye ayırıyoruz.',n:5,havuz:[ayir([5,2],TOP),ayir([6,4],MEY),ayir([7,3],HAY),ayir([8,3],TOP),ayir([8,6],MEY),ayir([9,4],HAY),ayir([10,6],TOP)]},
  {ad:'Kaç fazla?',giris:'İki sırayı eşleştir. Fazla olanı bul.',n:5,havuz:[[4,3],[5,3],[6,4],[6,3],[7,4],[8,5],[9,6],[10,7]].map((x,i)=>kiyas(x,CIFT[i%5]))}
-]});
+].map((s,i)=>({...s,s:[].includes(i)?2:1,gel:GEL[i]}))]});
 </script>
 </body>
 </html>

@@ -30,11 +30,16 @@ function soru([a,b],mod){ /* 0: model + kâğıt, 1: kâğıt (model yanlışta)
     sonuc:`${a} eksi ${b} eşittir ${k}.`};
 }
 const h=(l,m)=>l.map(x=>soru(x,m));
-sayfa({no:7,seviyeler:[
+/* 99'a kadar modelli sayfanın kendi sorusu; büyüklerde sütun sütun defter */
+const uret=(m,M,y)=>{const x=sayilar(M,false);return M<=99?soru(x,y?m:2):sutun(...x,y)};
+const GEL=[(M,y)=>uret(0,M,y),(M,y)=>uret(1,M,y),(M,y)=>uret(2,M,y)];
+sayfa({no:7,sayi:[50, 50, 99, 499, 999, 4999, 9999],seviyeler:[...[
  {ad:'Onluk çubuklar',giris:'Yeşil çubuk bir onluk, turuncu küp bir birliktir. Önce birlerden başla.',n:5,havuz:h([[25,12],[34,21],[46,23],[38,15],[47,23],[56,31],[59,42]],0)},
  {ad:'Defterde',giris:'Şimdi defterde çöz. Yine önce birler.',n:6,havuz:h([[36,14],[48,25],[57,34],[65,23],[69,47],[78,35],[84,52],[97,64]],1)},
  {ad:'Kendi başına',giris:'Sonucu tek başına bul.',n:6,havuz:h([[45,21],[58,36],[67,40],[76,54],[89,67],[95,43],[88,28],[99,75]],2)}
-]});
+].map((s,i)=>({...s,s:[0, 1, 2].includes(i)?2:1,gel:GEL[i]})),
+ {ad:'Üç basamaklı',giris:'Üç basamaklı sayılar. Birlerden başla.',s:3,n:5,uret:()=>sutun(...sayilar(999,false))},
+ {ad:'Dört basamaklı',giris:'Dört basamaklı sayılar. Sütun sütun çıkar.',s:4,n:5,uret:()=>sutun(...sayilar(9999,false))}]});
 </script>
 </body>
 </html>

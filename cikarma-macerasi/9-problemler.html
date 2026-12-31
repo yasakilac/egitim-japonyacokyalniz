@@ -29,9 +29,10 @@ function problem([simge,met,sorusu,adimlar,birim]){
     const islem=`${X} ${top?'+':'−'} ${y}`;
     asamalar.push({soz:iki?(i?'Şimdi ikinci adım. Hangi işlemi yapacağız?':'Birinci adım. Hangi işlemi yapacağız?'):`${sorusu} Hangi işlemi yapacağız?`,sec:ISLEM,dogru:ISLEM[top?0:1],ipucu:DOGRU[tur_],adim:[DOGRU[tur_]]});
     asamalar.push({soz:`${X} ${top?'artı':'eksi'} ${y} kaç eder?`,baslik:`${islem} = ?`,cevap:z,
-      ipucu:top?`${den(X)} başlayıp ${y} ileri say.`:'Büyük sayıdan küçük sayıyı çıkar. Gerekirse parmakla geri say.',
+      ipucu:top?`${den(X)} başlayıp ${y} ileri say.`:'Büyük sayıdan küçük sayıyı çıkar. Adım adım düşün.',
       destek(){hesap.innerHTML=top?'':X<=20?dizi(X,j=>`<span style="opacity:${j<X-y?1:.25}">🔵</span>`).join(''):`${X} − ${y-y%10} − ${y%10}`},
       adim:top?[`${X} sayısından başla.`,`${y} ileri say. ${z} olur.`]
+        :y>=100?['Alt alta yaz. Birlerden başlayarak çıkar.',`Geriye ${z} kalır.`]
         :y>=10&&y%10?[`Önce onlukları çıkar. ${X} eksi ${y-y%10} eşittir ${X-y+y%10}.`,`Sonra birlikleri çıkar. ${X-y+y%10} eksi ${y%10} eşittir ${z}.`]
         :[`${X} tane düşün. ${y} tanesini ayır.`,`Geriye ${z} kalır.`],
       sonrasi(){sonuc.innerHTML+=`<div class="pop">${islem} = ${z}</div>`;hesap.innerHTML=''}});
@@ -47,7 +48,42 @@ function problem([simge,met,sorusu,adimlar,birim]){
     sonuc:`Problem çözüldü. Cevap ${onceki} ${birim}.`};
 }
 const h=l=>l.map(problem);
-sayfa({no:9,seviyeler:[
+/* şablon: (x,y) → problem; x büyük, y küçük sayı */
+const bir=(simge,tur_,birim,met,soru_)=>(x,y)=>problem([simge,met(x,y),soru_,[[tur_,x,y]],birim]);
+const KALAN=[
+ bir('🎈','kalan','balon',(x,y)=>`Eren'in ${x} balonu vardı. ${y} balonu uçtu.`,'Kaç balonu kaldı?'),
+ bir('🍪','kalan','kurabiye',(x,y)=>`Tabakta ${x} kurabiye vardı. ${y} tanesi yendi.`,'Kaç kurabiye kaldı?'),
+ bir('🐦','kalan','kuş',(x,y)=>`Ağaçta ${x} kuş vardı. ${y} kuş uçup gitti.`,'Kaç kuş kaldı?'),
+ bir('🍓','kalan','çilek',(x,y)=>`Sepette ${x} çilek vardı. ${y} çilek yendi.`,'Kaç çilek kaldı?')];
+const FARK=[
+ bir('🍎🍐','fark','fazla',(x,y)=>`Manavda ${x} elma ve ${y} armut var.`,'Elmalar armutlardan kaç fazla?'),
+ bir('🚗🚲','fark','eksik',(x,y)=>`Sokakta ${y} bisiklet ve ${x} araba var.`,'Bisikletler arabalardan kaç eksik?'),
+ bir('📚','fark','sayfa',(x,y)=>`Ada ${x} sayfa, Efe ${y} sayfa kitap okudu.`,'Ada kaç sayfa fazla okudu?'),
+ bir('🌸','fark','fazla',(x,y)=>`Bahçede ${x} papatya ve ${y} gül var.`,'Papatyalar güllerden kaç fazla?')];
+const EKSIK=[
+ bir('🥚','eksik','yumurta',(x,y)=>`Kutuya ${x} yumurta sığar. Kutuda ${y} yumurta var.`,'Kaç yumurta daha sığar?'),
+ bir('🧩','eksik','parça',(x,y)=>`${x} parçalık yapbozun ${y} parçası takıldı.`,'Kaç parça daha takılacak?'),
+ bir('💰','eksik','lira',(x,y)=>`Eren ${x} liralık top alacak. Cebinde ${y} lirası var.`,'Kaç lira daha gerekir?'),
+ bir('🌟','eksik','çıkartma',(x,y)=>`Ada ${x} çıkartma biriktirmek istiyor. Şimdi ${y} çıkartması var.`,'Kaç çıkartma daha gerekir?')];
+const BUYUK=[
+ bir('📚','kalan','kitap',(x,y)=>`Kütüphanede ${x} kitap vardı. ${y} kitap ödünç verildi.`,'Kaç kitap kaldı?'),
+ bir('🏟️','kalan','koltuk',(x,y)=>`Stadyumda ${x} koltuk var. ${y} koltuk dolu.`,'Kaç koltuk boş?'),
+ bir('🌱','eksik','fidan',(x,y)=>`Okul ${x} fidan dikecek. ${y} fidan dikildi.`,'Kaç fidan daha dikilecek?'),
+ bir('🏘️','fark','fazla',(x,y)=>`Bir köyde ${x} kişi, öteki köyde ${y} kişi yaşıyor.`,'İlk köyde kaç kişi fazla?')];
+/* iki adım: x en büyük sayı, y ilk değişim, z ikinci (z <= y) */
+const IKI=[
+ (x,y,z)=>problem(['🍬',`Eren'in ${x} şekeri vardı. ${y} tanesini yedi, ${z} tanesini arkadaşına verdi.`,'Kaç şekeri kaldı?',[['kalan',x,y],['kalan',null,z]],'şeker']),
+ (x,y,z)=>problem(['🚌',`Otobüste ${x} yolcu vardı. ${y} yolcu indi, ${z} yolcu bindi.`,'Otobüste kaç yolcu oldu?',[['kalan',x,y],['topla',null,z]],'yolcu']),
+ (x,y,z)=>problem(['🎈',`Ada'nın ${x-y} balonu vardı. Babası ${y} balon daha aldı. Sonra ${z} balon patladı.`,'Kaç balonu kaldı?',[['topla',x-y,y],['kalan',null,z]],'balon']),
+ (x,y,z)=>problem(['🍎',`Ağaçta ${x} elma vardı. Sabah ${y} elma, akşam ${z} elma toplandı.`,'Ağaçta kaç elma kaldı?',[['kalan',x,y],['kalan',null,z]],'elma'])];
+const BIRIKIM=[
+ (x,y,z)=>problem(['💰',`Kumbarada ${x} lira vardı. ${y} lira harcandı, sonra ${z} lira eklendi.`,'Kumbarada kaç lira oldu?',[['kalan',x,y],['topla',null,z]],'lira']),
+ (x,y,z)=>problem(['📦',`Depoda ${x} koli vardı. Sabah ${y} koli, akşam ${z} koli gitti.`,'Depoda kaç koli kaldı?',[['kalan',x,y],['kalan',null,z]],'koli'])];
+const xy=M=>{const x=R(M>20?Math.floor(M/2):6,M);return[x,R(2,x-2)]};
+const tekP=(S,M)=>sec(M>100?BUYUK:S)(...xy(M));
+const ikiP=M=>{const x=R(M>20?Math.floor(M/2):8,M),y=R(2,Math.floor(x/2)),z=R(1,y);return sec(M>100?BIRIKIM:IKI)(x,y,z)};
+const GEL=[M=>tekP(KALAN,M),M=>tekP(FARK,M),M=>tekP(EKSIK,M),M=>sec(M>100?BUYUK:[...KALAN,...FARK,...EKSIK])(...xy(M)),M=>ikiP(M)];
+sayfa({no:9,sayi:[20, 50, 100, 500, 1000, 5000, 10000],seviyeler:[...[
  {ad:'Kaç kaldı?',giris:'Problemi dinle. Sayıları bul, işlemi seç, çöz.',n:5,havuz:h([
   ['🎈','Eren\'in 7 balonu vardı. 3 balonu uçtu.','Kaç balonu kaldı?',[['kalan',7,3]],'balon'],
   ['🍪','Tabakta 8 kurabiye vardı. 5 tanesi yendi.','Kaç kurabiye kaldı?',[['kalan',8,5]],'kurabiye'],
@@ -82,7 +118,9 @@ sayfa({no:9,seviyeler:[
   ['🎈','Ada\'nın 8 balonu vardı. Babası 6 balon daha aldı. Sonra 3 balon patladı.','Kaç balonu kaldı?',[['topla',8,6],['kalan',null,3]],'balon'],
   ['🍎','Ağaçta 18 elma vardı. Sabah 6 elma, akşam 5 elma toplandı.','Ağaçta kaç elma kaldı?',[['kalan',18,6],['kalan',null,5]],'elma'],
   ['💰','Efe\'nin 15 lirası vardı. 7 liraya kalem aldı. Sonra dedesi 5 lira verdi.','Şimdi kaç lirası var?',[['kalan',15,7],['topla',null,5]],'lira']])}
-]});
+].map((s,i)=>({...s,s:[3, 4].includes(i)?2:1,gel:GEL[i]})),
+ ...[[3,1000,'Yüzlük problemler','Üç basamaklı sayılarla problem çöz.'],[4,10000,'Binlik problemler','Dört basamaklı sayılarla problem çöz.']]
+  .map(([s,M,ad,giris])=>({ad,giris,s,n:5,uret:()=>R(0,2)?sec(BUYUK)(...xy(M)):ikiP(M)}))]});
 </script>
 </body>
 </html>

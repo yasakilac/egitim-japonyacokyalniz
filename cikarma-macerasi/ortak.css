@@ -58,11 +58,22 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation
 .durak b{position:absolute;right:-8px;top:-10px;font-size:34px}
 .durak small{font-size:18px;color:#ffffffcc}
 .durak.simdi i{box-shadow:0 0 0 8px #fde047,0 0 40px 14px #fde047}
+#mod{right:125px}
+#rozet{position:absolute;left:440px;top:22px;min-width:180px;text-align:center;font-size:22px;background:#16a34a;border-radius:20px;padding:0 12px;white-space:nowrap}
+#puan{right:200px!important}
+.secim{display:flex;flex-direction:column;gap:14px;align-items:center}
+.secim.yan{flex-direction:row;justify-content:center;gap:36px}
+.secim .sira{gap:10px;flex-wrap:nowrap}
+.btn.mod.dar{padding:0 16px}
+.btn.mod{min-height:56px;font-size:24px;--b:#475569;--d:#1e293b;opacity:.75}
+.btn.mod.secili{--b:#16a34a;--d:#14532d;opacity:1;outline:4px solid #fde047}
 /* dikey ekran: kutular alt alta */
+.dik #mod{right:105px}
+.dik #rozet{left:420px;min-width:150px;font-size:20px}
+.dik #puan{right:auto!important;left:290px;top:60px}
 .dik #stage{width:780px;height:1360px}
 .dik #sol{left:15px;top:100px}
 .dik #sag{left:15px;top:635px;width:750px;height:605px}
 .dik #baykus{left:15px;top:1256px}
 .dik #balon{left:105px;top:1256px;width:660px;height:92px}
 .dik #dots{left:0;width:100%;justify-content:center;top:71px}
-.dik #puan{right:130px}

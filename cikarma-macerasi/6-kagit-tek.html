@@ -30,11 +30,14 @@ function soru([a,b],nokta){
     sonuc:`${a} eksi ${b} eşittir ${k}.`};
 }
 const h=(l,n)=>l.map(x=>soru(x,n));
-sayfa({no:6,seviyeler:[
+const onlu=()=>{let a,b;do a=R(11,19);while(a%10<1);b=R(1,a%10);return[a,b]};
+const tek=M=>{if(M>9)return onlu();const a=R(2,9);return[a,R(1,a)]};
+const GEL=[(M,y)=>soru(tek(M),y),M=>soru(tek(M),false),()=>soru(onlu(),false)];
+sayfa({no:6,sayi:[9, 19, 19],seviyeler:[...[
  {ad:'Alt alta, noktalarla',giris:'Defterde sayılar alt alta yazılır. Çizginin altına sonucu yaz.',n:5,havuz:h([[4,2],[5,1],[6,3],[7,2],[8,5],[9,3],[9,7]],true)},
  {ad:'Alt alta, noktasız',giris:'Şimdi noktalar yok.',n:6,havuz:h([[5,3],[6,5],[7,4],[7,7],[8,0],[8,6],[9,4],[9,2],[9,9]],false)},
  {ad:'Onlu sayılar',giris:'Büyük sayılar geldi. Önce birler, sonra onlar.',n:6,havuz:h([[13,2],[15,3],[16,5],[17,4],[18,6],[19,7],[14,4],[19,2],[18,8]],false)}
-]});
+].map((s,i)=>({...s,s:[].includes(i)?2:1,gel:GEL[i]}))]});
 </script>
 </body>
 </html>
