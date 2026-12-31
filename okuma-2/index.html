@@ -20,14 +20,26 @@ h2{margin:0 0 .25rem;font-size:1.35rem}
 .tag{background:var(--a);color:#fff;border-radius:999px;padding:.05rem .7rem;font-size:.85rem}
 .ok{position:absolute;right:.7rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:#22c55e;color:#fff;display:none;place-items:center;font-size:1.4rem;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 a.c.done .ok{display:grid}
-</style></head><body><main>
+#dost{position:fixed;right:1rem;top:1rem;width:3rem;height:3rem;border:0;border-radius:1rem;background:#1322381a;font-size:1.5rem;cursor:pointer}
+/* göz dostu */
+body.dost{background:#efe2bd;color:#3b2f1e}
+body.dost #dost{background:#6b4a1f}
+body.dost .back,body.dost p.s,body.dost .m{color:#3b2f1e}
+body.dost a.c{background:#f6ecca;border-color:#d5bf84}
+body.dost .tag{background:#6b4a1f;color:#f5e9c8}
+body.dost .ok{background:#3f5a1c;color:#f5e9c8}
+body.dost svg{filter:sepia(.6) saturate(.8) brightness(.93)}
+</style></head><body><button id="dost" aria-label="Göz dostu mod" title="Göz dostu mod">🌙</button><main>
 <a class="back" href="../">‹ Ana menü</a>
 <h1>Okuma Atölyesi</h1>
 <p class="s">Önce kelimeleri yakala, sonra metni oku, en sonda resimlere ve sorulara bak</p>
 <div class="g" id="g"></div></main>
 <script src="okuma-veri.js"></script>
 <script>
-const g=document.getElementById('g');
+const g=document.getElementById('g'),d=document.getElementById('dost');
+const dostAyar=v=>{document.body.classList.toggle('dost',v);d.setAttribute('aria-pressed',v)};
+dostAyar(localStorage.getItem('okumaDost')==='1');
+d.onclick=()=>{const v=!document.body.classList.contains('dost');localStorage.setItem('okumaDost',v?'1':'0');dostAyar(v)};
 TEXTS.forEach(t=>{const a=document.createElement('a');a.className='c'+(localStorage.getItem('okumaBitti_'+t.id)?' done':'');a.href='okuma.html?m='+t.id;a.style.setProperty('--a',t.renk[0]);
-a.innerHTML=`<div class="im">${SAHNE[t.sahne[2]]}</div><div class="ok">✓</div><div class="tx"><h2>${t.baslik}</h2><div class="m"><span class="tag">${t.tur}</span><span>${t.kelimeSayisi} kelime</span></div></div>`;g.appendChild(a)});
+a.innerHTML=`<div class="im">${SAHNE[t.sahne[2]]}</div><div class="ok">✓</div><div class="tx"><h2>${t.baslik}</h2><div class="m"><span class="tag">${t.tema||t.tur}</span><span>${t.kelimeSayisi} kelime</span></div></div>`;g.appendChild(a)});
 </script></body></html>
